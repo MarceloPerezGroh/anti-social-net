@@ -2,7 +2,7 @@ import { apiClient } from "./apiClient";
 import { type User } from "../types/user";
 
 export const userService = {
-  getById: async (id: number): Promise<User> => {
+  getById: async (id: string): Promise<User> => {
     const { data } = await apiClient.get<User>(`/users/${id}`);
     return data;
   },
@@ -15,8 +15,14 @@ export const userService = {
       throw error;
     }
   },
-  create: async (payload: Omit<User, "id">): Promise<User> => {
-    const { data } = await apiClient.post<User>("/users", payload);
-    return data;
+  // El backend nuevo exige password y responde { mensaje, usuario }
+  create: async (
+    payload: Omit<User, "id"> & { password: string }
+  ): Promise<User> => {
+    const { data } = await apiClient.post<{ mensaje: string; usuario: User }>(
+      "/users",
+      payload
+    );
+    return data.usuario;
   },
 };

@@ -32,11 +32,7 @@ export function LoginForm({
   const nicknameError =
     nickname.trim() === "" ? "El usuario es obligatorio." : null;
   const passwordError =
-    password === ""
-      ? "La contraseña es obligatoria."
-      : password !== "123456"
-        ? "La contraseña es incorrecta."
-        : null;
+    password === "" ? "La contraseña es obligatoria." : null;
 
   const visibleNicknameError = submitted ? nicknameError : null;
   const visiblePasswordError = submitted ? passwordError : null;
@@ -80,7 +76,7 @@ export function LoginForm({
                   <Input
                     id="password"
                     type="password"
-                    placeholder="123456"
+                    placeholder="Tu contraseña"
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     aria-invalid={visiblePasswordError !== null}

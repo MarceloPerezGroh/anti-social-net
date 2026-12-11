@@ -17,7 +17,7 @@ import PostDetailCard from "./post-detail-card";
 function Post() {
   const { user } = useAuth();
   const { id } = useParams();
-  const { post, loading, error, submitComment } = usePostDetail(Number(id));
+  const { post, loading, error, submitComment } = usePostDetail(id ?? "");
 
   if (loading) {
     return (

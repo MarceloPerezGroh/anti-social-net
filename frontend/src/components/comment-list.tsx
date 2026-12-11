@@ -25,7 +25,7 @@ export default function CommentList({ comments }: { comments: Comment[] }) {
   const sortedComments = [...comments].sort(
     (a, b) =>
       new Date(b.createdAt ?? 0).getTime() -
-        new Date(a.createdAt ?? 0).getTime() || b.id - a.id
+        new Date(a.createdAt ?? 0).getTime() || b.id.localeCompare(a.id)
   );
   return (
     <>
@@ -52,56 +52,56 @@ export default function CommentList({ comments }: { comments: Comment[] }) {
               } = getAuthorDetails(comment.User?.nickName);
 
               return (
-              <CardShell>
-                <CardSurface size="sm" className="gap-2">
-                  <CardHeader className="items-center gap-2">
-                    <AuthorLink
-                      userId={comment.User?.id}
-                      className="flex min-w-0 items-center gap-2.5"
-                    >
-                      <Avatar size="sm" className="shrink-0">
-                        <AvatarImage src="" alt={commentAuthor} />
-                        <AvatarFallback>{commentInitials}</AvatarFallback>
-                      </Avatar>
-                      <div className="flex min-w-0 flex-col leading-tight sm:flex-row sm:items-baseline sm:gap-2">
-                        <span className="truncate text-sm font-medium text-foreground">
-                          {commentAuthor}
-                        </span>
-                        <span className="truncate text-xs text-muted-foreground">
-                          {commentHandle}
-                        </span>
-                      </div>
-                    </AuthorLink>
-                    {comment.createdAt && (
-                      <CardAction className="shrink-0">
-                        <small className="whitespace-nowrap text-xs text-muted-foreground">
-                          {formatDate(comment.createdAt)}
-                        </small>
-                      </CardAction>
-                    )}
-                  </CardHeader>
-                  <CardContent>
-                    <p className="break-words text-sm leading-relaxed text-foreground">
-                      {comment.content}
-                    </p>
-                  </CardContent>
-                </CardSurface>
-              </CardShell>
+                <CardShell>
+                  <CardSurface size="sm" className="gap-2">
+                    <CardHeader className="items-center gap-2">
+                      <AuthorLink
+                        userId={comment.User?.id}
+                        className="flex min-w-0 items-center gap-2.5"
+                      >
+                        <Avatar size="sm" className="shrink-0">
+                          <AvatarImage src="" alt={commentAuthor} />
+                          <AvatarFallback>{commentInitials}</AvatarFallback>
+                        </Avatar>
+                        <div className="flex min-w-0 flex-col leading-tight sm:flex-row sm:items-baseline sm:gap-2">
+                          <span className="truncate text-sm font-medium text-foreground">
+                            {commentAuthor}
+                          </span>
+                          <span className="truncate text-xs text-muted-foreground">
+                            {commentHandle}
+                          </span>
+                        </div>
+                      </AuthorLink>
+                      {comment.createdAt && (
+                        <CardAction className="shrink-0">
+                          <small className="whitespace-nowrap text-xs text-muted-foreground">
+                            {formatDate(comment.createdAt)}
+                          </small>
+                        </CardAction>
+                      )}
+                    </CardHeader>
+                    <CardContent>
+                      <p className="break-words text-sm leading-relaxed text-foreground">
+                        {comment.content}
+                      </p>
+                    </CardContent>
+                  </CardSurface>
+                </CardShell>
               );
             }}
           />
         ) : (
-        <Empty>
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <MessageSquare className="h-8 w-8 opacity-50" />
-            </EmptyMedia>
-            <EmptyTitle>Aquí verás los comentarios</EmptyTitle>
-            <EmptyDescription>
-              Cuando haya comentarios, aparecerán aquí.
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
+          <Empty>
+            <EmptyHeader>
+              <EmptyMedia variant="icon">
+                <MessageSquare className="h-8 w-8 opacity-50" />
+              </EmptyMedia>
+              <EmptyTitle>Aquí verás los comentarios</EmptyTitle>
+              <EmptyDescription>
+                Cuando haya comentarios, aparecerán aquí.
+              </EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         )}
       </Swap>
     </>

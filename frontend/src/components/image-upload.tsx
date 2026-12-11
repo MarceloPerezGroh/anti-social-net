@@ -18,11 +18,12 @@ import {
   FieldError,
   FieldLabel,
 } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+
+const MAX_SIZE_MB = 5;
 
 type ImageUploadProps = {
-  value: string[];
-  onChange: (urls: string[]) => void;
+  value: File[];
+  onChange: (files: File[]) => void;
   onBlur?: React.FocusEventHandler<HTMLInputElement>;
   name?: string;
   ref?: React.Ref<HTMLInputElement>;
@@ -30,21 +31,13 @@ type ImageUploadProps = {
   error?: string;
 };
 
-function isValidImageUrl(raw: string) {
-  try {
-    const parsed = new URL(raw);
-    return parsed.protocol === "http:" || parsed.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
+const sameFile = (a: File, b: File) =>
+  a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
 
-function getDisplayHost(url: string) {
-  try {
-    return new URL(url).hostname;
-  } catch {
-    return url;
-  }
+function formatSize(bytes: number) {
+  return bytes < 1024 * 1024
+    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
+    : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 export function ImageUpload({
@@ -57,82 +50,103 @@ export function ImageUpload({
   error,
 }: ImageUploadProps) {
   const id = React.useId();
-  const [urlInput, setUrlInput] = React.useState("");
+  const inputRef = React.useRef<HTMLInputElement | null>(null);
   const [inputError, setInputError] = React.useState<string>();
+  const [previews, setPreviews] = React.useState<string[]>([]);
   const message = error || inputError;
 
-  const handleAddUrl = () => {
-    const trimmed = urlInput.trim();
-    if (!trimmed) return;
+  // Genera y libera las URLs de vista previa de los archivos elegidos
+  React.useEffect(() => {
+    const urls = value.map((file) => URL.createObjectURL(file));
+    setPreviews(urls);
+    return () => urls.forEach((url) => URL.revokeObjectURL(url));
+  }, [value]);
 
-    if (!isValidImageUrl(trimmed)) {
-      setInputError("Ingresá una URL válida (http:// o https://).");
-      return;
+  const setRefs = (node: HTMLInputElement | null) => {
+    inputRef.current = node;
+    if (typeof ref === "function") ref(node);
+    else if (ref) ref.current = node;
+  };
+
+  const handleFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const selected = Array.from(e.target.files ?? []);
+    e.target.value = ""; // permite volver a elegir el mismo archivo
+    if (selected.length === 0) return;
+
+    const accepted: File[] = [];
+    let problem: string | undefined;
+
+    for (const file of selected) {
+      if (!file.type.startsWith("image/")) {
+        problem = `"${file.name}" no es una imagen.`;
+      } else if (file.size > MAX_SIZE_MB * 1024 * 1024) {
+        problem = `"${file.name}" supera los ${MAX_SIZE_MB} MB.`;
+      } else if (
+        [...value, ...accepted].some((existing) => sameFile(existing, file))
+      ) {
+        problem = `"${file.name}" ya fue agregada.`;
+      } else {
+        accepted.push(file);
+      }
     }
 
-    if (value.includes(trimmed)) {
-      setInputError("Esa imagen ya fue agregada.");
-      return;
-    }
-
-    setInputError(undefined);
-    onChange([...value, trimmed]);
-    setUrlInput("");
+    setInputError(problem);
+    if (accepted.length > 0) onChange([...value, ...accepted]);
   };
 
   return (
     <Field data-invalid={Boolean(message)}>
-      <FieldLabel htmlFor={id}>Imágenes (URL)</FieldLabel>
-      <div className="flex flex-col gap-2 sm:flex-row">
-        <Input
-          ref={ref}
-          id={id}
-          name={name}
-          type="url"
-          placeholder="https://ejemplo.com/imagen.jpg"
-          value={urlInput}
-          disabled={disabled}
-          onBlur={onBlur}
-          onChange={(e) => {
-            setUrlInput(e.target.value);
-            if (inputError) setInputError(undefined);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              handleAddUrl();
-            }
-          }}
-          aria-invalid={Boolean(message)}
-          aria-describedby={`${id}-description${message ? ` ${id}-error` : ""}`}
-        />
+      <FieldLabel htmlFor={id}>Imágenes</FieldLabel>
+      <input
+        ref={setRefs}
+        id={id}
+        name={name}
+        type="file"
+        accept="image/*"
+        multiple
+        className="sr-only"
+        disabled={disabled}
+        onBlur={onBlur}
+        onChange={handleFiles}
+        aria-invalid={Boolean(message)}
+        aria-describedby={`${id}-description${message ? ` ${id}-error` : ""}`}
+      />
+      <div>
         <Button
           type="button"
           variant="outline"
-          className="w-full shrink-0 sm:w-auto"
-          disabled={disabled || !urlInput.trim()}
-          onClick={handleAddUrl}
+          className="w-full sm:w-auto"
+          disabled={disabled}
+          onClick={() => inputRef.current?.click()}
         >
           <PlusIcon />
-          Agregar
+          Elegir imágenes
         </Button>
       </div>
       <FieldDescription id={`${id}-description`}>
-        Pegá una o varias URLs de imágenes. Podés agregar más o quitarlas antes
-        de publicar.
+        Elegí una o varias imágenes (máximo {MAX_SIZE_MB} MB cada una). Podés
+        quitarlas antes de publicar.
       </FieldDescription>
       {message && <FieldError id={`${id}-error`}>{message}</FieldError>}
       {value.length > 0 && (
         <AttachmentGroup aria-label="Imágenes agregadas">
-          {value.map((url, idx) => (
-            <Attachment key={url} orientation="vertical" state="idle">
+          {value.map((file, idx) => (
+            <Attachment
+              key={`${file.name}-${file.size}-${file.lastModified}`}
+              orientation="vertical"
+              state="idle"
+            >
               <AttachmentMedia variant="image">
-                <img src={url} alt={`Imagen ${idx + 1}`} />
+                {previews[idx] && (
+                  <img src={previews[idx]} alt={`Imagen ${idx + 1}`} />
+                )}
               </AttachmentMedia>
               <AttachmentContent>
-                <AttachmentTitle title={url}>Imagen {idx + 1}</AttachmentTitle>
+                <AttachmentTitle title={file.name}>
+                  Imagen {idx + 1}
+                </AttachmentTitle>
                 <AttachmentDescription>
-                  {getDisplayHost(url)}
+                  {formatSize(file.size)}
                 </AttachmentDescription>
               </AttachmentContent>
               <AttachmentActions>
@@ -143,7 +157,7 @@ export function ImageUpload({
                   disabled={disabled}
                   onClick={() => {
                     setInputError(undefined);
-                    onChange(value.filter((item) => item !== url));
+                    onChange(value.filter((item) => item !== file));
                   }}
                 >
                   <XIcon />

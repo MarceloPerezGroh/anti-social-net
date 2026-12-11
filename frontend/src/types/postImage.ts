@@ -1,4 +1,4 @@
 export interface PostImage {
-  id: number;
+  id: string;
   url: string;
 }

@@ -10,12 +10,12 @@ export interface PostWithDetails extends Post {
   images: PostImage[];
 }
 
-export const usePost = (userId?: number | null) => {
+export const usePost = (userId?: string | null) => {
   const [posts, setPosts] = useState<PostWithDetails[] | null>(null);
   const [loading, setLoading] = useState<boolean>(userId !== null);
   const [error, setError] = useState<string | null>(null);
 
-  const countComments = (postId: number): number => {
+  const countComments = (postId: string): number => {
     const post = posts?.find((p) => p.id === postId);
     return post ? post.comments.length : 0;
   };
@@ -32,7 +32,7 @@ export const usePost = (userId?: number | null) => {
 
         // 1: obtiene todos los posts base o solo los del usuario
         const basePosts =
-          typeof userId === "number"
+          typeof userId === "string"
             ? await postService.getByUserId(userId)
             : await postService.getAll();
 
@@ -57,7 +57,7 @@ export const usePost = (userId?: number | null) => {
         const sortedPosts = [...postsWithDetails].sort(
           (a, b) =>
             new Date(b.createdAt ?? 0).getTime() -
-              new Date(a.createdAt ?? 0).getTime() || b.id - a.id
+              new Date(a.createdAt ?? 0).getTime() || b.id.localeCompare(a.id)
         );
 
         if (!cancelled) setPosts(sortedPosts);

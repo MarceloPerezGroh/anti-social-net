@@ -21,6 +21,7 @@ import { useState } from "react";
 import { useRegister } from "@/hooks/useRegister";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const NICKNAME_REGEX = /^[\p{L}\p{N}_.-]+$/u;
 
 export function SignupForm({
   className,
@@ -28,26 +29,42 @@ export function SignupForm({
 }: React.ComponentProps<"div">) {
   const [nickname, setNickname] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const { register, isLoading } = useRegister();
 
+  const cleanNickname = nickname.trim();
+
   const nicknameError =
-    nickname.trim() === "" ? "El usuario es obligatorio." : null;
+    cleanNickname === ""
+      ? "El usuario es obligatorio."
+      : cleanNickname.length < 3 ||
+          cleanNickname.length > 30 ||
+          !NICKNAME_REGEX.test(cleanNickname)
+        ? "Entre 3 y 30 caracteres, sin espacios (letras, números, _ . -)."
+        : null;
   const emailError =
     email.trim() === ""
       ? "El email es obligatorio."
       : !EMAIL_REGEX.test(email.trim())
         ? "Ingresá un email válido (por ejemplo: nombre@correo.com)."
         : null;
+  const passwordError =
+    password === ""
+      ? "La contraseña es obligatoria."
+      : password.length < 8
+        ? "La contraseña debe tener al menos 8 caracteres."
+        : null;
 
   const visibleNicknameError = submitted ? nicknameError : null;
   const visibleEmailError = submitted ? emailError : null;
+  const visiblePasswordError = submitted ? passwordError : null;
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSubmitted(true);
-    if (nicknameError || emailError) return;
-    register(nickname, email);
+    if (nicknameError || emailError || passwordError) return;
+    register(nickname, email, password);
   };
 
   return (
@@ -87,13 +104,22 @@ export function SignupForm({
                     onChange={(e) => setEmail(e.target.value)}
                     aria-invalid={visibleEmailError !== null}
                   />
-                  {visibleEmailError ? (
+                  {visibleEmailError && (
                     <FieldError>{visibleEmailError}</FieldError>
-                  ) : (
-                    <FieldDescription>
-                      Al iniciar sesión, utilizá la contraseña fija{" "}
-                      <span className="font-mono font-medium">123456</span>.
-                    </FieldDescription>
+                  )}
+                </Field>
+                <Field data-invalid={visiblePasswordError !== null}>
+                  <FieldLabel htmlFor="password">Contraseña</FieldLabel>
+                  <Input
+                    id="password"
+                    type="password"
+                    placeholder="Mínimo 8 caracteres"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    aria-invalid={visiblePasswordError !== null}
+                  />
+                  {visiblePasswordError && (
+                    <FieldError>{visiblePasswordError}</FieldError>
                   )}
                 </Field>
                 <FieldGroup>

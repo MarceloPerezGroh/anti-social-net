@@ -16,9 +16,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
-function parseUserId(raw: string | undefined): number | null {
-  const parsed = Number(raw);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
+function parseUserId(raw: string | undefined): string | null {
+  return raw && /^[0-9a-fA-F]{24}$/.test(raw) ? raw : null;
 }
 
 function UserProfile() {
@@ -50,7 +49,9 @@ function UserProfile() {
         </Button>
 
         <Swap
-          view={loading ? "loading" : error || !profileUser ? "error" : "profile"}
+          view={
+            loading ? "loading" : error || !profileUser ? "error" : "profile"
+          }
           className="w-full"
         >
           {loading ? (

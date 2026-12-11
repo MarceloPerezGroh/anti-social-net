@@ -9,14 +9,12 @@ export const useLogin = () => {
   const navigate = useNavigate();
   const { loginUser } = useAuth();
 
-  const login = async (nickname: string, password: string) => {
+  // TEMPORAL: el backend nuevo todavía no tiene endpoint de login,
+  // así que no se verifica la contraseña. Reemplazar antes de publicar.
+  const login = async (nickname: string, _password: string) => {
     const trimmedNickname = nickname.trim();
     if (trimmedNickname === "") {
       toast.error("El campo de usuario no puede estar vacío.");
-      return;
-    }
-    if (password !== "123456") {
-      toast.error("La contraseña es incorrecta.");
       return;
     }
     try {

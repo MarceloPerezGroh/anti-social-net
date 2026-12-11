@@ -4,14 +4,16 @@ import { commentService } from "@/services/commentService";
 import { postService } from "@/services/postService";
 import type { PostWithDetails } from "@/types/postWithDetails";
 
-export const usePostDetail = (postId: number) => {
+export const usePostDetail = (postId: string) => {
   const { createComment } = useComment();
   const [post, setPost] = useState<PostWithDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const validId = Boolean(postId) && /^[0-9a-fA-F]{24}$/.test(postId);
+
   useEffect(() => {
-    if (!Number.isSafeInteger(postId) || postId <= 0) return;
+    if (!validId) return;
 
     let cancelled = false;
 
@@ -49,9 +51,9 @@ export const usePostDetail = (postId: number) => {
     return () => {
       cancelled = true;
     };
-  }, [postId]);
+  }, [postId, validId]);
 
-  const submitComment = async (comment: string, userId: number) => {
+  const submitComment = async (comment: string, userId: string) => {
     await createComment(postId, comment, userId);
 
     const comments = await commentService.getCommentsByPostId(postId);
@@ -62,7 +64,7 @@ export const usePostDetail = (postId: number) => {
     }
   };
 
-  if (!Number.isSafeInteger(postId) || postId <= 0) {
+  if (!validId) {
     return { post: null, loading: false, error: null, submitComment };
   }
 

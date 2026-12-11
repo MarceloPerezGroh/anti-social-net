@@ -4,16 +4,12 @@ import { userService } from "@/services/userService";
 import { usePost } from "@/hooks/usePost";
 import type { User } from "@/types/user";
 
-export const useUserProfile = (userId: number | null) => {
+export const useUserProfile = (userId: string | null) => {
   const [profileUser, setProfileUser] = useState<User | null>(null);
   const [userLoading, setUserLoading] = useState<boolean>(userId !== null);
   const [userError, setUserError] = useState<string | null>(null);
 
-  const {
-    posts,
-    loading: postsLoading,
-    error: postsError,
-  } = usePost(userId);
+  const { posts, loading: postsLoading, error: postsError } = usePost(userId);
 
   useEffect(() => {
     if (userId === null) return;

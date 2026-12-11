@@ -1,0 +1,1799 @@
+openapi: 3.0.0
+info:
+  title: UnaHur Anti-Social Net - API Documentation
+  description: Documentación oficial de endpoints para la red social UnaHur Anti-Social Net.
+  version: 1.0.0
+
+  servers:
+  - url: http://localhost:3000
+    description: Servidor Local de Desarrollo
+
+paths:
+#USUARIOS
+  /users:
+    get:
+      summary: Obtener todos los usuarios.
+      tags:
+        - Users
+      responses:
+        '200':
+          description: Lista de usuarios obtenida exitosamente.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                      example: 1
+                    nickName:
+                      type: string
+                      example: 'lucas_perez'
+                    email:
+                      type: string
+                      example: 'lucas@gmail.com'
+                    createdAt:
+                      type: string
+                      format: date-time
+                    updatedAt:
+                      type: string
+                      format: date-time
+          '500':
+            description: Error al obtener los usuarios
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    message:
+                      type: string
+                      example: 'Error interno del servidor'
+    
+    post:
+      summary: Crear un nuevo usuario.
+      tags:
+        - Users
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - nickName
+                - email
+                - password
+              properties: 
+                nickName:
+                  type: string
+                  example: 'lucas_perez'
+                email:
+                  type: string
+                  example: 'lucas@gmail.com'
+                password:
+                  type: string
+                  example: 'Contraseña1234'
+      responses:
+        '201':
+          description: Usuario creado exitosamente.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  mensaje:
+                    type: string
+                    example: 'Usuario creado exitosamente.'
+                  usuario:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                        example: 1
+                      nickName:
+                        type: string
+                        example: 'lucas_perez'
+                      email:
+                        type: string
+                        example: 'lucas@gmail.com'
+                      createdAt:
+                        type: string
+                        format: date-time
+                      updatedAt:
+                        type: string
+                        format: date-time
+        '400':
+          description: Datos ingresados son inválidos
+          content:
+            application/json:
+              schema:
+              type: object
+              properties:
+                message:
+                  type: string
+                  example: 'Datos inválidos, el campo email es obligatorio'
+        '409':
+          description: El nombre de usuario o email ya se encuentra registrado.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Ya existe un registro con ese valor'
+        '500':
+          description: Error al crear el usuario.
+          content:
+            application/json:
+              schema:
+              type: object
+              properties:
+                message:
+                  type: string
+                  example: 'Error interno del servidor'
+
+  /users/{id}:
+    get:
+      summary: Obtener usuario por id.
+      tags:
+        - Users
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        '200':
+          description: Usuario obtenido exitosamente.
+        '400':
+          description: Datos ingresados son inválidos
+          content:
+            application/json:
+              schema:
+              type: object
+              properties:
+                message:
+                  type: string
+                  example: 'Datos inválidos'
+        '404':
+          description: Usuario no encontrado.
+          content:
+            application/json:
+              schema:
+              type: object
+              properties:
+                message:
+                  type: string
+                  example: 'Usuario con id = 1 no encontrado.'
+        '500':
+          description: Error al obtener el usuario.
+          content:
+            application/json:
+              schema:
+              type: object
+              properties:
+                message:
+                  type: string
+                  example: 'Error interno del servidor'
+
+    delete:
+      summary: Eliminar un usuario por id.
+      tags:
+        - Users
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          example: 1
+      responses:
+        '200':
+          description: Usuario eliminado exitosamente.
+        '404':
+          description: Usuario no encontrado.
+          content:
+            application/json:
+              schema:
+              type: object
+              properties:
+                message:
+                  type: string
+                  example: 'Usuario con id = 1 no encontrado'
+        '500':
+          description: Error al eliminar el usuario.
+          content:
+            application/json:
+              schema:
+              type: object
+              properties:
+                message:
+                  type: string
+                  example: 'Error al eliminar el usuario.'
+# POSTS
+  /posts:
+    get:
+      summary: Obtener todas las publicaciones.
+      description: Retorna los posts con sus imágenes, tags y comentarios.
+      tags:
+        - Posts
+      responses:
+        '200':
+          description: Lista de publicaciones obtenida exitosamente.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                      example: 1
+                    description:
+                      type: string
+                      example: 'Publicación de ejemplo en la red'
+                    userId:
+                      type: integer
+                      example: 1
+                    createdAt:
+                      type: string
+                      format: date-time
+                    updatedAt:
+                      type: string
+                      format: date-time
+        '500': 
+          description: Error al obtener las publicaciones.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Error al obtener las publicaciones.'
+
+    post:
+      summary: Crear una nueva publicación.
+      tags:
+        - Posts
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - description
+                - userId
+              properties:
+                description:
+                  type: string
+                  example: 'Nueva publicación de ejemplo'
+                userId:
+                  type: integer
+                  example: 1
+      responses:
+        '201':
+          description: Publicación creada exitosamente.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  description:
+                    type: string
+                    example: 'Nueva publicación de ejemplo'
+                  userId:
+                    type: integer
+                    example: 1
+                  createdAt:
+                    type: string
+                    format: date-time
+                  updatedAt:
+                    type: string
+                    format: date-time
+        '400':
+          description: Datos inválidos al crear la publicación.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Datos inválidos, el id del usuario debe ser un número'
+        '500':
+          description: Error al crear la publicación.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Error interno del servidor'
+
+  /posts/{id}:                
+    get:
+      summary: Obtener una publicación por id.
+      description: Devuelve la publicación con sus imágenes, sus etiquetas y sus comentarios visibles. Los comentarios más antiguos que el límite configurado en COMMENTS_MAX_AGE_MONTHS no se incluyen.
+      tags:
+        - Posts
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id de la publicación a buscar.
+          schema:
+            type: integer
+          example: 1
+      responses:
+        '200':
+          description: Publicación encontrada exitosamente.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  description:
+                    type: string
+                    example: 'Publicación de ejemplo en la red'
+                  userId:
+                    type: integer
+                    example: 1
+                  images:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          example: '6650f1c2a3b4c5d6e7f80912'
+                        url:
+                          type: string
+                          example: 'https://unahur.edu.ar/wp-content/uploads/2021/03/UNAHUR-04-400x250.png'
+                        createdAt:
+                          type: string
+                          format: date-time
+                        updatedAt:
+                          type: string
+                          format: date-time
+                  tags:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          example: '6650f1c2a3b4c5d6e7f80913'
+                        name:
+                          type: string
+                          example: 'Ejemplo de etiqueta'
+                        createdAt:
+                          type: string
+                          format: date-time
+                        updatedAt:
+                          type: string
+                          format: date-time
+                  comments:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: string
+                          example: '6650f1c2a3b4c5d6e7f80914'
+                        text:
+                          type: string
+                          example: 'Ejemplo de comentario'
+                        userId:
+                          type: string
+                          example: '6650f1c2a3b4c5d6e7f80915'
+                        postId:
+                          type: string
+                          example: '6650f1c2a3b4c5d6e7f80916'
+                        createdAt:
+                          type: string
+                          format: date-time
+                        updatedAt:
+                          type: string
+                          format: date-time
+                  createdAt:
+                    type: string
+                    format: date-time
+                  updatedAt:
+                    type: string
+                    format: date-time
+        '400':
+          description: Datos inválidos al buscar la publicación.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Datos inválidos, el id del usuario debe ser un número'
+        '404':
+          description: Publicación no encontrada.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Publicación con id = 1 no encontrada'
+        '500':
+          description: Error al obtener la publicación.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Error interno del servidor'
+
+    put:
+      summary: Actualizar una publicación por id.
+      tags:
+        - Posts
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id de la publicación a actualizar
+          schema:
+            type: integer
+            example: 1
+      requestBody:
+        required: true
+        content: 
+          application/json:
+            schema:
+              type: object
+              properties:
+                description:
+                  type: string
+                  example: 'Descripción de la publicación editada'
+      responses:
+        '200':
+          description: Publicación actualizada exitosamente.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 1
+                  description:
+                    type: string
+                    example: 'Descripción de la publicación editada'
+                  userId:
+                    type: integer
+                    example: 1
+                  createdAt:
+                    type: string
+                    format: date-time
+                  updatedAt:
+                    type: string
+                    format: date-time
+        '400':
+          description: Datos inválidos al actualizar la publicación.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Datos inválidos, el id del usuario debe ser un número'            
+        '404':
+          description: Publicación no encontrada.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Publicación con id = 1 no encontrada'
+        '500':
+          description: Error al actualizar la publicación.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Error interno del servidor.'
+    delete:
+      summary: Eliminar una publicación por id.
+      description: Elimina la publicación en cascada junto con sus comentarios e imágenes. Las etiquetas no se eliminan, solo se desvinculan de la publicación.
+      tags:
+        - Posts
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: id de la publicación a eliminar
+          schema:
+            type: integer
+          example: 1
+      responses:
+        '204':
+          description: Publicación eliminada exitosamente junto con sus comentarios e imágenes (sin contenido en respuesta).
+        '400':
+          description: Datos inválidos al eliminar la publicación.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Datos inválidos, el id del usuario debe ser un número'
+        '404':
+          description: Publicación no encontrada.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Publicación con id = 1 no encontrada.'
+        '500':
+          description: Error al eliminar la publicación.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Error interno del servidor'          
+#POST_IMAGES
+  /posts/{postId}/images:
+    get:
+      summary: Obtener todas las imágenes de una publicación.
+      tags:
+        - Post Images
+      parameters:
+          - name: postId
+            in: path
+            required: true
+            description: id de la publicación
+            schema:
+              type: integer
+            example: 1
+      responses:
+        '200':
+          description: Lista de imágenes obtenida exitosamente.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                      example: 1
+                    url:
+                      type: string
+                      example: 'https://unahur.edu.ar/wp-content/uploads/2021/03/UNAHUR-04-400x250.png'
+                    postId:
+                      type: integer
+                      example: 1
+                    createdAt:
+                      type: string
+                      format: date-time
+                    updatedAt:
+                      type: string
+                      format: date-time
+        '400':
+          description: Datos inválidos al obtener la publicación.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Datos inválidos, el id del usuario debe ser un número'
+        '404':
+          description: Publicación no encontrada.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Publicación con id = 1 no encontrada.'
+        '500':
+          description: Error al obtener las imágenes.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Error interno del servidor'
+      post:
+        summary: Agregar una imagen a una publicación.
+        tags:
+          - Post Images
+        parameters:
+          - name: postId
+            in: path
+            required: true
+            description: id de la publicación donde se agrega la imagen
+            schema:
+              type: integer
+            example: 1
+        requestBody:
+          required: true
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - url
+                properties:
+                  url:
+                    type: string
+                    example: 'https://unahur.edu.ar/wp-content/uploads/2021/03/UNAHUR-04-400x250.png'
+        responses:
+          '201':
+            description: Imagen agregada exitosamente.
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    id:
+                      type: integer
+                      example: 1
+                    url:
+                      type: string
+                      example: 'https://unahur.edu.ar/wp-content/uploads/2021/03/UNAHUR-04-400x250.png'
+                    postId:
+                      type: integer
+                      example: 1
+                    createdAt:
+                      type: string
+                      format: date-time
+                    updatedAt:
+                      type: string
+                      format: date-time
+          '400':
+            description: Datos inválidos al agregar la imagen a la publicación.
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    message:
+                      type: string
+                      example: 'Datos inválidos, el id del usuario debe ser un número'
+          '404':
+            description: Publicación o imagen no encontrada.
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    message:
+                      type: string
+                      example: 'Imagen no encontrada.'
+          '500':
+            description: Error al agregar la imagen.
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    message:
+                      type: string
+                      example: 'Error interno del servidor'
+
+  /posts/{postId}/images/{id}:
+    delete:
+      summary: Eliminar una imagen de una publicación.
+      tags:
+        - Post Images
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          description: id de la publicación
+          schema:
+            type: integer
+          example: 1
+        - name: id
+          in: path
+          required: true
+          description: id de la imagen a eliminar
+          schema:
+            type: integer
+          example: 1
+      responses:
+        '204':
+          description: Imagen eliminada exitosamente (sin contenido en respuesta).
+        '400':
+          description: Datos inválidos al eliminar la imagen de la publicación.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Datos inválidos, el id del usuario debe ser un número'
+        '404':
+          description: Publicación o imagen no encontrada.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Imagen no encontrada.'
+        '500':
+          description: Error al eliminar la imagen.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Error interno del servidor.'
+#COMMENT
+  /posts/{postId}/comments:
+    get:
+      summary: 'Obtener los comentarios visibles de una publicación.'
+      description: 'Devuelve solo los comentarios visibles, ordenados del más antiguo al más nuevo. Los comentarios más antiguos que el límite configurado en COMMENTS_MAX_AGE_MONTHS (por defecto 6 meses) no se incluyen.'
+      tags:
+        - Comments
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          description: 'id de la publicación'
+          schema:
+            type: string
+            pattern: '^[0-9a-fA-F]{24}$'
+          example: '6650f1c2a3b4c5d6e7f80916'
+      responses:
+        '200':
+          description: 'Lista de comentarios visibles obtenida exitosamente.'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      example: '6650f1c2a3b4c5d6e7f80912'
+                    text:
+                      type: string
+                      example: 'Ejemplo de comentario'
+                    userId:
+                      type: string
+                      example: '6650f1c2a3b4c5d6e7f80915'
+                    postId:
+                      type: string
+                      example: '6650f1c2a3b4c5d6e7f80916'
+                    visible:
+                      type: boolean
+                      description: 'Se calcula según la antigüedad. Es false si el comentario es más viejo que COMMENTS_MAX_AGE_MONTHS.'
+                      example: true
+                    createdAt:
+                      type: string
+                      format: date-time
+                    updatedAt:
+                      type: string
+                      format: date-time
+        '400':
+          description: 'El id de la publicación tiene un formato inválido.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Datos inválidos'
+                  details:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                          example: 'postId debe ser un id válido (24 caracteres hexadecimales)'
+                        field:
+                          type: string
+                          example: 'postId'
+        '404':
+          description: 'Publicación no encontrada.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Publicación con _id = 64b7f0c2a1b2c3d4e5f60700 no encontrado'
+        '500':
+          description: 'Error al obtener los comentarios.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Error interno del servidor'
+    post:
+      summary: 'Crear un comentario en una publicación.'
+      description: 'El texto debe tener entre 1 y 2000 caracteres y no puede empezar ni terminar con espacios. La publicación y el usuario deben existir. Solo se aceptan los campos text y userId.'
+      tags:
+        - Comments
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          description: 'id de la publicación a comentar'
+          schema:
+            type: string
+            pattern: '^[0-9a-fA-F]{24}$'
+          example: '6650f1c2a3b4c5d6e7f80916'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - text
+                - userId
+              properties:
+                text:
+                  type: string
+                  minLength: 1
+                  maxLength: 2000
+                  example: 'Ejemplo de comentario'
+                userId:
+                  type: string
+                  pattern: '^[0-9a-fA-F]{24}$'
+                  example: '6650f1c2a3b4c5d6e7f80915'
+      responses:
+        '201':
+          description: 'Comentario creado exitosamente.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    example: '6650f1c2a3b4c5d6e7f80912'
+                  text:
+                    type: string
+                    example: 'Ejemplo de comentario'
+                  userId:
+                    type: string
+                    example: '6650f1c2a3b4c5d6e7f80915'
+                  postId:
+                    type: string
+                    example: '6650f1c2a3b4c5d6e7f80916'
+                  visible:
+                    type: boolean
+                    description: 'Se calcula según la antigüedad. Es false si el comentario es más viejo que COMMENTS_MAX_AGE_MONTHS.'
+                    example: true
+                  createdAt:
+                    type: string
+                    format: date-time
+                  updatedAt:
+                    type: string
+                    format: date-time
+        '400':
+          description: 'Datos inválidos: texto vacío, demasiado largo o con espacios en los extremos; falta userId; campo no permitido; o id con formato inválido.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Datos inválidos'
+                  details:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                          example: 'El id del usuario debe ser un id válido (24 caracteres hexadecimales)'
+                        field:
+                          type: string
+                          example: 'userId'
+        '404':
+          description: 'Publicación o usuario no encontrado.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Usuario con _id = 64b7f0c2a1b2c3d4e5f60700 no encontrado'
+        '500':
+          description: 'Error al crear el comentario.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Error interno del servidor'
+  /comments/{id}:
+    get:
+      summary: 'Obtener un comentario por id.'
+      description: 'Devuelve el comentario aunque ya no sea visible por antigüedad; en ese caso viene con visible = false.'
+      tags:
+        - Comments
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 'id del comentario'
+          schema:
+            type: string
+            pattern: '^[0-9a-fA-F]{24}$'
+          example: '6650f1c2a3b4c5d6e7f80912'
+      responses:
+        '200':
+          description: 'Comentario encontrado exitosamente.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    example: '6650f1c2a3b4c5d6e7f80912'
+                  text:
+                    type: string
+                    example: 'Ejemplo de comentario'
+                  userId:
+                    type: string
+                    example: '6650f1c2a3b4c5d6e7f80915'
+                  postId:
+                    type: string
+                    example: '6650f1c2a3b4c5d6e7f80916'
+                  visible:
+                    type: boolean
+                    description: 'Se calcula según la antigüedad. Es false si el comentario es más viejo que COMMENTS_MAX_AGE_MONTHS.'
+                    example: true
+                  createdAt:
+                    type: string
+                    format: date-time
+                  updatedAt:
+                    type: string
+                    format: date-time
+        '400':
+          description: 'El id del comentario tiene un formato inválido.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Datos inválidos'
+                  details:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                          example: 'id debe ser un id válido (24 caracteres hexadecimales)'
+                        field:
+                          type: string
+                          example: 'id'
+        '404':
+          description: 'Comentario no encontrado.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Comentario con _id = 64b7f0c2a1b2c3d4e5f60700 no encontrado'
+        '500':
+          description: 'Error al obtener el comentario.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Error interno del servidor'
+    put:
+      summary: 'Actualizar el texto de un comentario por id.'
+      description: 'Solo se puede modificar el texto (1 a 2000 caracteres, sin espacios en los extremos). El usuario y la publicación del comentario no se pueden cambiar.'
+      tags:
+        - Comments
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 'id del comentario a actualizar'
+          schema:
+            type: string
+            pattern: '^[0-9a-fA-F]{24}$'
+          example: '6650f1c2a3b4c5d6e7f80912'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - text
+              properties:
+                text:
+                  type: string
+                  minLength: 1
+                  maxLength: 2000
+                  example: 'Texto del comentario actualizado'
+      responses:
+        '200':
+          description: 'Comentario actualizado exitosamente.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    example: '6650f1c2a3b4c5d6e7f80912'
+                  text:
+                    type: string
+                    example: 'Ejemplo de comentario'
+                  userId:
+                    type: string
+                    example: '6650f1c2a3b4c5d6e7f80915'
+                  postId:
+                    type: string
+                    example: '6650f1c2a3b4c5d6e7f80916'
+                  visible:
+                    type: boolean
+                    description: 'Se calcula según la antigüedad. Es false si el comentario es más viejo que COMMENTS_MAX_AGE_MONTHS.'
+                    example: true
+                  createdAt:
+                    type: string
+                    format: date-time
+                  updatedAt:
+                    type: string
+                    format: date-time
+        '400':
+          description: 'Datos inválidos: texto vacío, demasiado largo, con espacios en los extremos, campo no permitido o id con formato inválido.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Datos inválidos'
+                  details:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                          example: 'El contenido del comentario no puede estar vacío'
+                        field:
+                          type: string
+                          example: 'text'
+        '404':
+          description: 'Comentario no encontrado.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Comentario con _id = 64b7f0c2a1b2c3d4e5f60700 no encontrado'
+        '500':
+          description: 'Error al actualizar el comentario.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Error interno del servidor'
+    delete:
+      summary: 'Eliminar un comentario por id.'
+      tags:
+        - Comments
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 'id del comentario a eliminar'
+          schema:
+            type: string
+            pattern: '^[0-9a-fA-F]{24}$'
+          example: '6650f1c2a3b4c5d6e7f80912'
+      responses:
+        '204':
+          description: 'Comentario eliminado exitosamente (sin contenido en respuesta).'
+        '400':
+          description: 'El id del comentario tiene un formato inválido.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Datos inválidos'
+                  details:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                          example: 'id debe ser un id válido (24 caracteres hexadecimales)'
+                        field:
+                          type: string
+                          example: 'id'
+        '404':
+          description: 'Comentario no encontrado.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Comentario con _id = 64b7f0c2a1b2c3d4e5f60700 no encontrado'
+        '500':
+          description: 'Error al eliminar el comentario.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Error interno del servidor'
+#TAGS
+  /tags:
+    get:
+      summary: 'Obtener todas las etiquetas.'
+      tags:
+        - Tags
+      responses:
+        '200':
+          description: 'Lista de etiquetas obtenida exitosamente.'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      example: '6650f1c2a3b4c5d6e7f80913'
+                    name:
+                      type: string
+                      example: 'Ejemplo de etiqueta'
+                    createdAt:
+                      type: string
+                      format: date-time
+                    updatedAt:
+                      type: string
+                      format: date-time
+        '500':
+          description: 'Error al obtener las etiquetas.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Error interno del servidor'
+    post:
+      summary: 'Crear una nueva etiqueta.'
+      description: 'El nombre debe tener entre 2 y 50 caracteres, sin espacios al inicio ni al final, y ser único.'
+      tags:
+        - Tags
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - name
+              properties:
+                name:
+                  type: string
+                  minLength: 2
+                  maxLength: 50
+                  example: 'Ejemplo de etiqueta'
+      responses:
+        '201':
+          description: 'Etiqueta creada exitosamente.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    example: '6650f1c2a3b4c5d6e7f80913'
+                  name:
+                    type: string
+                    example: 'Ejemplo de etiqueta'
+                  createdAt:
+                    type: string
+                    format: date-time
+                  updatedAt:
+                    type: string
+                    format: date-time
+        '400':
+          description: 'Datos inválidos: nombre faltante, vacío, muy corto o muy largo, con espacios en los extremos, que no es texto, o campo no permitido.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Datos inválidos'
+                  details:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                          example: 'El nombre debe tener al menos 2 caracteres'
+                        field:
+                          type: string
+                          example: 'name'
+        '409':
+          description: 'Ya existe una etiqueta con ese nombre.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Ya existe un registro con ese valor'
+        '500':
+          description: 'Error al crear la etiqueta.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Error interno del servidor'
+  /tags/{id}:
+    get:
+      summary: 'Obtener una etiqueta por id.'
+      tags:
+        - Tags
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 'id de la etiqueta'
+          schema:
+            type: string
+            pattern: '^[0-9a-fA-F]{24}$'
+          example: '6650f1c2a3b4c5d6e7f80913'
+      responses:
+        '200':
+          description: 'Etiqueta encontrada exitosamente.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    example: '6650f1c2a3b4c5d6e7f80913'
+                  name:
+                    type: string
+                    example: 'Ejemplo de etiqueta'
+                  createdAt:
+                    type: string
+                    format: date-time
+                  updatedAt:
+                    type: string
+                    format: date-time
+        '400':
+          description: 'El id de la etiqueta tiene un formato inválido.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Datos inválidos'
+                  details:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                          example: 'id debe ser un id válido (24 caracteres hexadecimales)'
+                        field:
+                          type: string
+                          example: 'id'
+        '404':
+          description: 'Etiqueta no encontrada.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Etiqueta con id = 64b7f0c2a1b2c3d4e5f60700 no encontrado'
+        '500':
+          description: 'Error al obtener la etiqueta.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Error interno del servidor'
+    put:
+      summary: 'Actualizar una etiqueta por id.'
+      description: 'Mismas reglas de nombre que al crear: 2 a 50 caracteres, sin espacios en los extremos y único.'
+      tags:
+        - Tags
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 'id de la etiqueta a actualizar'
+          schema:
+            type: string
+            pattern: '^[0-9a-fA-F]{24}$'
+          example: '6650f1c2a3b4c5d6e7f80913'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - name
+              properties:
+                name:
+                  type: string
+                  minLength: 2
+                  maxLength: 50
+                  example: 'Etiqueta actualizada'
+      responses:
+        '200':
+          description: 'Etiqueta actualizada exitosamente.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    example: '6650f1c2a3b4c5d6e7f80913'
+                  name:
+                    type: string
+                    example: 'Ejemplo de etiqueta'
+                  createdAt:
+                    type: string
+                    format: date-time
+                  updatedAt:
+                    type: string
+                    format: date-time
+        '400':
+          description: 'Datos inválidos: nombre inválido, campo no permitido o id con formato inválido.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Datos inválidos'
+                  details:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                          example: 'El nombre debe tener al menos 2 caracteres'
+                        field:
+                          type: string
+                          example: 'name'
+        '404':
+          description: 'Etiqueta no encontrada.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Etiqueta con id = 64b7f0c2a1b2c3d4e5f60700 no encontrado'
+        '409':
+          description: 'Ya existe otra etiqueta con ese nombre.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Ya existe un registro con ese valor'
+        '500':
+          description: 'Error al actualizar la etiqueta.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Error interno del servidor'
+    delete:
+      summary: 'Eliminar una etiqueta por id.'
+      description: 'Borrado en cascada: antes de eliminar la etiqueta se la quita de todas las publicaciones que la tenían. Las publicaciones no se borran.'
+      tags:
+        - Tags
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: 'id de la etiqueta a eliminar'
+          schema:
+            type: string
+            pattern: '^[0-9a-fA-F]{24}$'
+          example: '6650f1c2a3b4c5d6e7f80913'
+      responses:
+        '204':
+          description: 'Etiqueta eliminada exitosamente (sin contenido en respuesta).'
+        '400':
+          description: 'El id de la etiqueta tiene un formato inválido.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Datos inválidos'
+                  details:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                          example: 'id debe ser un id válido (24 caracteres hexadecimales)'
+                        field:
+                          type: string
+                          example: 'id'
+        '404':
+          description: 'Etiqueta no encontrada.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Etiqueta con id = 64b7f0c2a1b2c3d4e5f60700 no encontrado'
+        '500':
+          description: 'Error al eliminar la etiqueta.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Error interno del servidor'
+#POST_TAG
+  /posts/{postId}/tags:
+    get:
+      summary: 'Obtener todas las etiquetas de una publicación.'
+      tags:
+        - Post Tags
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          description: 'id de la publicación'
+          schema:
+            type: string
+            pattern: '^[0-9a-fA-F]{24}$'
+          example: '6650f1c2a3b4c5d6e7f80916'
+      responses:
+        '200':
+          description: 'Etiquetas de la publicación obtenidas exitosamente (lista vacía si no tiene ninguna).'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      example: '6650f1c2a3b4c5d6e7f80913'
+                    name:
+                      type: string
+                      example: 'Ejemplo de etiqueta'
+                    createdAt:
+                      type: string
+                      format: date-time
+                    updatedAt:
+                      type: string
+                      format: date-time
+        '400':
+          description: 'El id de la publicación tiene un formato inválido.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Datos inválidos'
+                  details:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                          example: 'postId debe ser un id válido (24 caracteres hexadecimales)'
+                        field:
+                          type: string
+                          example: 'postId'
+        '404':
+          description: 'Publicación no encontrada.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Publicación con _id = 64b7f0c2a1b2c3d4e5f60700 no encontrado'
+        '500':
+          description: 'Error interno del servidor.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Error interno del servidor'
+  /posts/{postId}/tags/{tagId}:
+    post:
+      summary: 'Agregar una etiqueta a una publicación.'
+      description: 'Asocia una etiqueta existente a una publicación existente. Devuelve la lista actualizada de etiquetas del post.'
+      tags:
+        - Post Tags
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          description: 'id de la publicación'
+          schema:
+            type: string
+            pattern: '^[0-9a-fA-F]{24}$'
+          example: '6650f1c2a3b4c5d6e7f80916'
+        - name: tagId
+          in: path
+          required: true
+          description: 'id de la etiqueta a agregar'
+          schema:
+            type: string
+            pattern: '^[0-9a-fA-F]{24}$'
+          example: '6650f1c2a3b4c5d6e7f80913'
+      responses:
+        '201':
+          description: 'Etiqueta agregada a la publicación exitosamente.'
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                      example: '6650f1c2a3b4c5d6e7f80913'
+                    name:
+                      type: string
+                      example: 'Ejemplo de etiqueta'
+                    createdAt:
+                      type: string
+                      format: date-time
+                    updatedAt:
+                      type: string
+                      format: date-time
+        '400':
+          description: 'Alguno de los ids tiene un formato inválido.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Datos inválidos'
+                  details:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                          example: 'tagId debe ser un id válido (24 caracteres hexadecimales)'
+                        field:
+                          type: string
+                          example: 'tagId'
+        '404':
+          description: 'Publicación o etiqueta no encontrada.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Etiqueta con _id = 64b7f0c2a1b2c3d4e5f60700 no encontrado'
+        '409':
+          description: 'La publicación ya tiene esa etiqueta.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'El post ya tiene ese tag.'
+        '500':
+          description: 'Error interno del servidor.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Error interno del servidor'
+    delete:
+      summary: 'Quitar una etiqueta de una publicación.'
+      description: 'Solo desvincula la etiqueta del post: ni la etiqueta ni la publicación se eliminan.'
+      tags:
+        - Post Tags
+      parameters:
+        - name: postId
+          in: path
+          required: true
+          description: 'id de la publicación'
+          schema:
+            type: string
+            pattern: '^[0-9a-fA-F]{24}$'
+          example: '6650f1c2a3b4c5d6e7f80916'
+        - name: tagId
+          in: path
+          required: true
+          description: 'id de la etiqueta a quitar'
+          schema:
+            type: string
+            pattern: '^[0-9a-fA-F]{24}$'
+          example: '6650f1c2a3b4c5d6e7f80913'
+      responses:
+        '204':
+          description: 'Etiqueta quitada de la publicación exitosamente.'
+        '400':
+          description: 'Alguno de los ids tiene un formato inválido.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Datos inválidos'
+                  details:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                          example: 'tagId debe ser un id válido (24 caracteres hexadecimales)'
+                        field:
+                          type: string
+                          example: 'tagId'
+        '404':
+          description: 'Publicación o etiqueta no encontrada, o la publicación no tiene esa etiqueta.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'El post no tiene ese tag.'
+        '500':
+          description: 'Error interno del servidor.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: 'Error interno del servidor'

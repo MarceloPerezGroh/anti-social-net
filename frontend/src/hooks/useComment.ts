@@ -3,9 +3,9 @@ import { toast } from "sonner";
 
 export const useComment = () => {
   const createComment = async (
-    postId: number,
+    postId: string,
     content: string,
-    userId: number
+    userId: string
   ) => {
     try {
       const created = await commentService.createComment(

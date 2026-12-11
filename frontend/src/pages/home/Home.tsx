@@ -50,7 +50,7 @@ function Home() {
   const { tags } = useTag();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const selectedTagId = Number(searchParams.get("tag")) || null;
+  const selectedTagId = searchParams.get("tag") || null;
   const selectedTag = tags.find((t) => t.id === selectedTagId) ?? null;
 
   const filteredPosts = selectedTagId
