@@ -1,1 +1,8 @@
 node_modules
+.env
+.idea
+data/
+postman
+.postman
+uploads/*
+!uploads/.gitkeepuploads/
