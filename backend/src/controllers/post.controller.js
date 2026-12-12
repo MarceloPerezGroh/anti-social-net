@@ -35,7 +35,7 @@ const getPostById = async (req, res, next) => {
 };
 
 // POST /posts
-// La categoría tiene que existir y ser de tipo "category" (no una etiqueta propia).
+// El autor es el usuario del token. La categoría tiene que existir y ser de tipo "category".
 const createPost = async (req, res, next) => {
   try {
     const { description, category } = req.body;
@@ -49,7 +49,7 @@ const createPost = async (req, res, next) => {
 
     const post = await Post.create({
       description,
-      userId: req.user._id,
+      userId: req.auth.userId,
       category: categoryTag._id,
     });
 

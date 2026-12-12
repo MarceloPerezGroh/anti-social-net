@@ -33,6 +33,7 @@ export const commentService = {
     }
   },
 
+  // El autor lo pone el backend a partir del token; userId solo sirve para armar la respuesta
   createComment: async (
     postId: string,
     content: string,
@@ -40,7 +41,7 @@ export const commentService = {
   ): Promise<Comment> => {
     const { data } = await apiClient.post<ApiComment>(
       `/posts/${postId}/comments`,
-      { text: content, userId }
+      { text: content }
     );
     const { data: user } = await apiClient.get<User>(`/users/${userId}`);
     return toComment(data, [user]);

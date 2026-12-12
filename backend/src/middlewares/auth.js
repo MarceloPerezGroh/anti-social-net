@@ -1,9 +1,12 @@
-// Middleware de autenticación: exige un token JWT válido en el header
-// "Authorization: Bearer <token>". Deja el id del usuario logueado en req.auth.userId.
+// Autenticación y permisos.
+// requireAuth: exige un token JWT válido ("Authorization: Bearer <token>") y deja
+//              el id del usuario logueado en req.auth.userId.
+// requireOwner: deja pasar solo si el recurso cargado pertenece al usuario logueado.
 
 const jwt = require("jsonwebtoken");
+const { User } = require("../models");
 
-const requireAuth = (req, res, next) => {
+const requireAuth = async (req, res, next) => {
   const header = req.get("Authorization") || "";
   const [scheme, token] = header.split(" ");
 
@@ -11,17 +14,44 @@ const requireAuth = (req, res, next) => {
     return res.status(401).json({ message: "Necesitás iniciar sesión." });
   }
 
+  let payload;
   try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET, {
+    payload = jwt.verify(token, process.env.JWT_SECRET, {
       algorithms: ["HS256"],
     });
-    req.auth = { userId: payload.sub };
-    return next();
   } catch {
     return res
       .status(401)
       .json({ message: "Sesión inválida o vencida. Iniciá sesión de nuevo." });
   }
+
+  try {
+    // El usuario del token tiene que seguir existiendo (la cuenta pudo borrarse)
+    const exists = await User.exists({ _id: payload.sub });
+    if (!exists) {
+      return res
+        .status(401)
+        .json({
+          message: "Sesión inválida o vencida. Iniciá sesión de nuevo.",
+        });
+    }
+
+    req.auth = { userId: String(payload.sub) };
+    return next();
+  } catch (error) {
+    return next(error);
+  }
 };
 
-module.exports = { requireAuth };
+// getOwnerId recibe req y devuelve el id del dueño del recurso ya cargado
+// (por ejemplo: (req) => req.post.userId)
+const requireOwner = (getOwnerId) => (req, res, next) => {
+  if (String(getOwnerId(req)) !== req.auth.userId) {
+    return res
+      .status(403)
+      .json({ message: "No tenés permiso para modificar este recurso." });
+  }
+  return next();
+};
+
+module.exports = { requireAuth, requireOwner };

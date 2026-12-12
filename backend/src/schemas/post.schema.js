@@ -26,21 +26,6 @@ const description = Joi.string()
       "La descripción no debe tener espacios al inicio ni al final",
   });
 
-// Definición del campo userId como un ObjectId válido
-const userId = Joi.string()
-  .trim()
-  .strict()
-  .pattern(/^[0-9a-fA-F]{24}$/)
-  .required()
-  .messages({
-    "any.required": "El id del usuario es obligatorio",
-    "string.base": "El id del usuario debe ser texto",
-    "string.empty": "El id del usuario no puede estar vacío",
-    "string.pattern.base": "El id del usuario no es un ObjectId válido",
-    "string.trim":
-      "El id del usuario no debe tener espacios al inicio ni al final",
-  });
-
 // Definición del campo category como un ObjectId válido (id de un tag de tipo "category")
 const category = Joi.string()
   .trim()
@@ -55,10 +40,9 @@ const category = Joi.string()
     "string.trim": "La categoría no debe tener espacios al inicio ni al final",
   });
 
-// Definición de los esquemas de validación para crear y actualizar posts
+// El autor del post sale del token, no del cuerpo de la solicitud
 const createPostBody = Joi.object({
   description,
-  userId,
   category,
 })
   .unknown(false)

@@ -85,16 +85,14 @@ export const postService = {
     return response.data;
   },
 
-  // El backend solo acepta description + userId + category; las etiquetas propias se agregan después
+  // El autor lo pone el backend a partir del token; las etiquetas propias se agregan después
   createPost: async (payload: {
     description: string;
-    userId: string;
     category: string;
     tagIds: string[];
   }): Promise<Post> => {
     const { data: created } = await apiClient.post<ApiPost>("/posts", {
       description: payload.description,
-      userId: payload.userId,
       category: payload.category,
     });
 

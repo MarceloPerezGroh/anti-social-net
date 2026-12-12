@@ -65,9 +65,9 @@ export const useCreatePost = () => {
 
       const tagIds = await resolveTagIds(tags);
 
+      // El autor lo identifica el backend con el token
       const createdPost = await postService.createPost({
         description: description.trim(),
-        userId: user.id,
         category,
         tagIds,
       });
