@@ -21,5 +21,20 @@ export const useComment = () => {
       throw error;
     }
   };
-  return { createComment };
+
+  const deleteComment = async (commentId: string): Promise<boolean> => {
+    if (!window.confirm("¿Eliminar este comentario?")) return false;
+
+    try {
+      await commentService.delete(commentId);
+      toast.success("Comentario eliminado.");
+      return true;
+    } catch (error) {
+      console.error("Error deleting comment:", error);
+      toast.error("No se pudo eliminar el comentario. Intentá nuevamente.");
+      return false;
+    }
+  };
+
+  return { createComment, deleteComment };
 };

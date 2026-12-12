@@ -45,4 +45,8 @@ export const commentService = {
     const { data: user } = await apiClient.get<User>(`/users/${userId}`);
     return toComment(data, [user]);
   },
+
+  delete: async (commentId: string): Promise<void> => {
+    await apiClient.delete(`/comments/${commentId}`);
+  },
 };

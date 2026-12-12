@@ -17,7 +17,9 @@ import PostDetailCard from "./post-detail-card";
 function Post() {
   const { user } = useAuth();
   const { id } = useParams();
-  const { post, loading, error, submitComment } = usePostDetail(id ?? "");
+  const { post, loading, error, submitComment, removeComment } = usePostDetail(
+    id ?? ""
+  );
 
   if (loading) {
     return (
@@ -85,7 +87,11 @@ function Post() {
             </p>
           )}
 
-          <CommentList comments={post.comments} />
+          <CommentList
+            comments={post.comments}
+            currentUserId={user?.id}
+            onDelete={removeComment}
+          />
         </div>
       </div>
     </section>

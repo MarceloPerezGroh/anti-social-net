@@ -3,6 +3,7 @@
 const Post = require("../models/post");
 const Comment = require("../models/comment");
 const Tag = require("../models/tag");
+const { removeImageFile } = require("../services/imageStorage.service");
 
 // GET /posts
 const getPosts = async (req, res, next) => {
@@ -70,11 +71,26 @@ const updatePost = async (req, res, next) => {
 };
 
 // DELETE /posts/:id
-// Borrado en cascada: primero se borran los comentarios del post y después el post.
+// Borrado en cascada, en este orden:
+// 1) comentarios del post, 2) el post (con sus imágenes embebidas), 3) los archivos de las imágenes.
+// Los archivos van al final: si algo falla, queda un archivo huérfano (inofensivo)
+// y nunca un post apuntando a imágenes que ya no existen.
 const deletePost = async (req, res, next) => {
   try {
+    const imageUrls = req.post.images.map((image) => image.url);
+
     await Comment.deleteMany({ postId: req.post._id });
     await req.post.deleteOne();
+
+    const results = await Promise.allSettled(
+      imageUrls.map((url) => removeImageFile(url))
+    );
+    results.forEach((result) => {
+      if (result.status === "rejected") {
+        console.error("No se pudo borrar un archivo de imagen:", result.reason);
+      }
+    });
+
     return res.status(204).send();
   } catch (error) {
     next(error);

@@ -10,6 +10,7 @@ import {
   CardSurface,
 } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import {
   Empty,
@@ -18,10 +19,20 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "./ui/empty";
-import { MessageSquare } from "lucide-react";
+import { MessageSquare, Trash2 } from "lucide-react";
 import { StaggerList, Swap } from "@/components/fade";
 
-export default function CommentList({ comments }: { comments: Comment[] }) {
+type CommentListProps = {
+  comments: Comment[];
+  currentUserId?: string;
+  onDelete?: (commentId: string) => void | Promise<void>;
+};
+
+export default function CommentList({
+  comments,
+  currentUserId,
+  onDelete,
+}: CommentListProps) {
   const sortedComments = [...comments].sort(
     (a, b) =>
       new Date(b.createdAt ?? 0).getTime() -
@@ -50,6 +61,8 @@ export default function CommentList({ comments }: { comments: Comment[] }) {
                 handle: commentHandle,
                 initials: commentInitials,
               } = getAuthorDetails(comment.User?.nickName);
+              const isOwner =
+                Boolean(currentUserId) && comment.userId === currentUserId;
 
               return (
                 <CardShell>
@@ -72,13 +85,25 @@ export default function CommentList({ comments }: { comments: Comment[] }) {
                           </span>
                         </div>
                       </AuthorLink>
-                      {comment.createdAt && (
-                        <CardAction className="shrink-0">
+                      <CardAction className="flex shrink-0 items-center gap-1">
+                        {comment.createdAt && (
                           <small className="whitespace-nowrap text-xs text-muted-foreground">
                             {formatDate(comment.createdAt)}
                           </small>
-                        </CardAction>
-                      )}
+                        )}
+                        {isOwner && onDelete && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            aria-label="Eliminar comentario"
+                            className="size-7 text-muted-foreground hover:text-destructive"
+                            onClick={() => void onDelete(comment.id)}
+                          >
+                            <Trash2 className="size-4" />
+                          </Button>
+                        )}
+                      </CardAction>
                     </CardHeader>
                     <CardContent>
                       <p className="break-words text-sm leading-relaxed text-foreground">

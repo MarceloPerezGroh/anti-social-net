@@ -121,4 +121,9 @@ export const postService = {
     );
     return response.data;
   },
+
+  // Una sola llamada: el backend borra imágenes, comentarios y el post
+  delete: async (id: string): Promise<void> => {
+    await apiClient.delete(`/posts/${id}`);
+  },
 };

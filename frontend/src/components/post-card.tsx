@@ -16,14 +16,20 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
-import { Heart, MessageCircle } from "lucide-react";
+import { Heart, MessageCircle, Trash2 } from "lucide-react";
 import { Badge } from "./ui/badge";
 import { formatDate } from "@/lib/utils";
 import type { PostWithDetails } from "@/hooks/usePost";
+import { useAuth } from "@/context/AuthContext";
+import { useDeletePost } from "@/hooks/useDeletePost";
 import { Link } from "react-router-dom";
 import { AuthorLink } from "./author-link";
 
 function PostCard({ post }: { post: PostWithDetails }) {
+  const { user } = useAuth();
+  const { deletePost, isDeleting } = useDeletePost();
+  const isOwner = Boolean(user) && post.userId === user?.id;
+
   const displayName = post.User?.nickName || post.author || "Usuario";
 
   const handle = `@${displayName.toLowerCase().replace(/\s+/g, "")}`;
@@ -53,10 +59,23 @@ function PostCard({ post }: { post: PostWithDetails }) {
               </span>
             </div>
           </AuthorLink>
-          <CardAction className="shrink-0">
+          <CardAction className="flex shrink-0 items-center gap-1">
             <small className="whitespace-nowrap text-muted-foreground">
               {formatDate(post.createdAt)}
             </small>
+            {isOwner && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="Eliminar publicación"
+                disabled={isDeleting}
+                className="size-7 text-muted-foreground hover:text-destructive"
+                onClick={() => void deletePost(post.id)}
+              >
+                <Trash2 className="size-4" />
+              </Button>
+            )}
           </CardAction>
         </CardHeader>
 

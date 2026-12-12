@@ -5,7 +5,7 @@ import { postService } from "@/services/postService";
 import type { PostWithDetails } from "@/types/postWithDetails";
 
 export const usePostDetail = (postId: string) => {
-  const { createComment } = useComment();
+  const { createComment, deleteComment } = useComment();
   const [post, setPost] = useState<PostWithDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -53,20 +53,32 @@ export const usePostDetail = (postId: string) => {
     };
   }, [postId, validId]);
 
+  const refreshComments = async () => {
+    const comments = await commentService.getCommentsByPostId(postId);
+    setPost((current) =>
+      current?.id === postId ? { ...current, comments } : current
+    );
+  };
+
   const submitComment = async (comment: string, userId: string) => {
     await createComment(postId, comment, userId);
+    await refreshComments();
+  };
 
-    const comments = await commentService.getCommentsByPostId(postId);
-    if (comments) {
-      setPost((current) =>
-        current?.id === postId ? { ...current, comments } : current
-      );
-    }
+  const removeComment = async (commentId: string) => {
+    const deleted = await deleteComment(commentId);
+    if (deleted) await refreshComments();
   };
 
   if (!validId) {
-    return { post: null, loading: false, error: null, submitComment };
+    return {
+      post: null,
+      loading: false,
+      error: null,
+      submitComment,
+      removeComment,
+    };
   }
 
-  return { post, loading, error, submitComment };
+  return { post, loading, error, submitComment, removeComment };
 };

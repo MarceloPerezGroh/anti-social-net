@@ -2,7 +2,10 @@ import type { PostWithDetails } from "@/hooks/usePost";
 import { formatDate } from "@/lib/utils";
 import { getAuthorDetails } from "@/lib/author";
 import { AuthorLink } from "@/components/author-link";
-import { Heart, MessageCircle } from "lucide-react";
+import { Heart, MessageCircle, Trash2 } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/context/AuthContext";
+import { useDeletePost } from "@/hooks/useDeletePost";
 import {
   CardAction,
   CardContent,
@@ -32,6 +35,16 @@ export default function PostDetailCard({
   post,
   commentCount,
 }: PostDetailCardProps) {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const { deletePost, isDeleting } = useDeletePost();
+  const isOwner = Boolean(user) && post.userId === user?.id;
+
+  const handleDelete = async () => {
+    const deleted = await deletePost(post.id);
+    if (deleted) navigate("/home", { replace: true });
+  };
+
   const { displayName, handle, initials } = getAuthorDetails(
     post.User?.nickName || post.author
   );
@@ -59,10 +72,23 @@ export default function PostDetailCard({
               </span>
             </div>
           </AuthorLink>
-          <CardAction className="shrink-0">
+          <CardAction className="flex shrink-0 items-center gap-1">
             <small className="whitespace-nowrap text-xs text-muted-foreground">
               {formatDate(post.createdAt)}
             </small>
+            {isOwner && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="Eliminar publicación"
+                disabled={isDeleting}
+                className="size-7 text-muted-foreground hover:text-destructive"
+                onClick={() => void handleDelete()}
+              >
+                <Trash2 className="size-4" />
+              </Button>
+            )}
           </CardAction>
         </CardHeader>
 
