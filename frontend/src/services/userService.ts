@@ -25,4 +25,15 @@ export const userService = {
     );
     return data.usuario;
   },
+  // Login real: el backend verifica la contraseña y devuelve un token JWT
+  login: async (
+    nickName: string,
+    password: string
+  ): Promise<{ token: string; user: User }> => {
+    const { data } = await apiClient.post<{ token: string; user: User }>(
+      "/auth/login",
+      { nickName, password }
+    );
+    return data;
+  },
 };
