@@ -1,102 +1,144 @@
-# UnaHur Anti-Social Net — TP2 CIU (Grupo 1)
+# Anti-Social Net
 
-Frontend en React + TypeScript para la red social **UnaHur Anti-Social Net**, consumiendo la API del backend incluido en este repositorio.
+Red social full stack con registro e inicio de sesión reales, publicaciones con categorías y etiquetas propias, comentarios e imágenes en la nube. Está desplegada en producción.
 
-Permite iniciar sesión (simulada), registrarse, ver el feed de publicaciones, filtrar por etiquetas, detallar un post, comentar, ver el perfil propio y crear publicaciones.
+**Demo:** https://anti-social-net-five.vercel.app
+**API:** https://anti-social-net.onrender.com (documentación en `/api-docs`)
 
-## Integrantes (Grupo 1)
+> El backend está en el plan gratuito de Render: si estuvo inactivo, el primer pedido puede tardar cerca de un minuto mientras el servidor se despierta.
 
-- Andino Guasch Pablo Elías
-- Matías Owen Jordán
-- Dolenz Elias
-- Marcelo Perez Groh
+## Capturas
+
+| Inicio                               | Detalle de una publicación                |
+| ------------------------------------ | ----------------------------------------- |
+| ![Inicio](docs/screenshots/home.png) | ![Publicación](docs/screenshots/post.png) |
+
+| Crear publicación                                      | Inicio de sesión                     |
+| ------------------------------------------------------ | ------------------------------------ |
+| ![Crear publicación](docs/screenshots/create-post.png) | ![Login](docs/screenshots/login.png) |
+
+## Cómo nació el proyecto
+
+Este proyecto integra dos trabajos académicos de la Tecnicatura en Programación (UNAHUR), cada uno desarrollado en equipo:
+
+| Trabajo      | Materia                               | Equipo                                        | Qué aportó                                                                                                                  |
+| ------------ | ------------------------------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| **Backend**  | Estrategias de Persistencia           | 5 personas (yo y 4 compañeros)                | API REST en capas con Express, MongoDB y Mongoose, validación con Joi, caché opcional con Redis y documentación con Swagger |
+| **Frontend** | Construcción de Interfaces de Usuario | Otro equipo de 5 personas (yo y 4 compañeros) | Interfaz en React y TypeScript: pantallas, componentes y diseño                                                             |
+
+El trabajo de Interfaces de Usuario traía su propio backend, pero era más simple y menos estructurado: ids numéricos, contraseñas sin hash e imágenes guardadas en disco. En lugar de dejar los dos proyectos separados, decidí **combinar lo mejor de cada uno**: el frontend y el diseño del segundo, sobre la arquitectura más sólida del primero.
+
+Unirlos no fue solo conectarlos. Implicó adaptar toda la capa de datos del frontend a la nueva API y completar lo que a ambos les faltaba para ser una aplicación real.
+
+### Lo que sumé en este proyecto
+
+- **Integración completa** del frontend con el nuevo backend: servicios, tipos, hooks y componentes adaptados a ids de MongoDB.
+- **Autenticación real:** contraseñas con bcrypt, sesión con JWT y cierre automático de sesión al vencer el token.
+- **Permisos por dueño** en el backend: el autor sale siempre del token y solo el dueño puede borrar o modificar lo suyo.
+- **Rediseño del sistema de etiquetas:** 14 categorías fijas y etiquetas propias creadas por los usuarios.
+- **Borrado en cascada** de publicaciones, comentarios e imágenes, con botones de eliminar en la interfaz.
+- **Imágenes en Cloudinary** en lugar de disco local, con límites de tamaño y optimización automática.
+- **Seguridad:** límite de intentos de login y de registros por IP, CORS restringido por entorno, emails privados en la API pública.
+- **Despliegue completo en producción:** frontend en Vercel, backend en Render, base de datos en MongoDB Atlas con entorno de producción separado e imágenes en Cloudinary.
+
+## Qué hace la aplicación
+
+- Registro e inicio de sesión con sesión persistente.
+- Publicaciones con una categoría obligatoria, hasta 5 etiquetas propias e imágenes.
+- Comentarios en cada publicación.
+- Filtros por categoría y perfiles de usuario.
+- Comentarios antiguos ocultos pasado un tiempo configurable (no se borran).
+- Eliminación de publicaciones, comentarios y cuenta, solo por su dueño.
+
+## Stack
+
+| Capa             | Tecnologías                                                                                             |
+| ---------------- | ------------------------------------------------------------------------------------------------------- |
+| Frontend         | React 19, TypeScript, Vite, Tailwind CSS 4, React Router, axios, react-hook-form + zod, Base UI, sonner |
+| Backend          | Node.js, Express 5, Mongoose, Joi, Multer, bcryptjs, jsonwebtoken, express-rate-limit, Swagger UI       |
+| Datos e imágenes | MongoDB Atlas, Cloudinary, Redis (opcional, caché de etiquetas)                                         |
+| Despliegue       | Vercel, Render, MongoDB Atlas, Cloudinary                                                               |
 
 ## Estructura
 
-- `frontend/`: aplicación React con Vite, TypeScript y Tailwind.
-- `backend/`: API Express + Sequelize + SQLite (caja negra para el frontend).
-
-## URL de la API
-
-Por defecto:
-
 ```
-http://localhost:3001
-```
-
-El frontend la toma de `VITE_API_URL` o, si no está definida, usa esa URL (`frontend/src/services/apiClient.ts`).
-
-## Cómo correr en local
-
-### Requisitos
-
-- Node.js 18+ (recomendado)
-- npm
-
-### 1. Instalar dependencias
-
-Desde la carpeta raíz del repo:
-
-```bash
-npm --prefix backend ci
-npm --prefix frontend ci
+anti-social-net/
+├── backend/
+│   ├── docs/swagger.yaml
+│   └── src/
+│       ├── config/        # base de datos, Redis, Cloudinary, uploads
+│       ├── controllers/
+│       ├── middlewares/   # autenticación, validación, multer, errores
+│       ├── models/
+│       ├── routes/
+│       ├── schemas/       # validación con Joi
+│       ├── services/      # imágenes y caché
+│       └── seed/          # categorías iniciales
+└── frontend/
+    └── src/
+        ├── components/
+        ├── context/       # sesión (AuthContext)
+        ├── hooks/
+        ├── pages/
+        ├── services/      # cliente de la API
+        └── types/
 ```
 
-### 2. Backend
+## Correrlo en local
+
+Requisitos: Node.js 20.19 o superior, una base en MongoDB Atlas y una cuenta gratuita de Cloudinary.
+
+### Backend
 
 ```bash
 cd backend
-cp .env.example .env
-node seed.js   # OBLIGATORIO la primera vez (ver abajo)
+npm install
+```
+
+Creá `backend/.env`:
+
+```env
+DATABASE_URL=mongodb+srv://USUARIO:CONTRASEÑA@TU-CLUSTER.mongodb.net/anti-social?retryWrites=true&w=majority
+JWT_SECRET=una_clave_larga_y_aleatoria
+JWT_EXPIRES_IN=7d
+CLOUDINARY_CLOUD_NAME=tu_cloud_name
+CLOUDINARY_API_KEY=tu_api_key
+CLOUDINARY_API_SECRET=tu_api_secret
+# Opcionales
+COMMENTS_MAX_AGE_MONTHS=6
+CORS_ORIGINS=http://localhost:5173
+# REDIS_URL=redis://localhost:6379
+```
+
+El `JWT_SECRET` se puede generar con `openssl rand -hex 48`. Después, cargá las 14 categorías y levantá el servidor:
+
+```bash
+node src/seed/categories.js
 npm run dev
 ```
 
-La API queda en `http://localhost:3001`. Detalle de endpoints: `backend/README.md`.
+La API queda en http://localhost:3000 y su documentación en http://localhost:3000/api-docs.
 
-> **⚠️ Correr `node seed.js` es obligatorio la primera vez.** Sin el seed, la base arranca vacía: no hay usuarios para iniciar sesión, ni posts, ni etiquetas. Volver a correrlo reinicia la base y **borra los datos que se hayan creado** desde la app.
-
-#### Por qué ampliamos el seed
-
-El backend es el de la cátedra y lo usamos como caja negra: **lo único que modificamos es `backend/seed.js`**. El seed original traía muy pocos datos, y con eso no se podía ver funcionando buena parte del frontend. Lo ampliamos para que cada funcionalidad se pueda probar apenas se levanta el proyecto:
-
-| Para probar | Qué incluye el seed |
-| --- | --- |
-| Paginación del feed ("Cargar más") | 14 posts (el feed muestra de a 5) con fechas distintas, así el orden es predecible |
-| Filtro por etiquetas | 7 etiquetas; varios posts tienen más de una |
-| Comentarios visibles | Algunos comentarios tienen más de 6 meses: existen en la base, pero la API no los devuelve (por ejemplo, "Mi primer post" se ve con 0 comentarios) |
-| Imágenes | Posts con 0, 1, 2 y 3 imágenes (imagen única y carrusel) |
-| Buscador de usuarios y perfiles | 6 usuarios con publicaciones propias |
-| Error de registro | Intentar registrar un `nickName` existente (por ejemplo, `luna`) devuelve el error del servidor |
-
-Usuarios de ejemplo: `luna`, `sol`, `tomi`, `cami`, `fede`, `agus` (contraseña `123456`). `luna` y `sol` vienen del seed original de la cátedra.
-
-Las imágenes se cargan desde `picsum.photos`, así que hace falta conexión a internet para verlas.
-
-### 3. Frontend
-
-En otra terminal, desde la raíz:
+### Frontend
 
 ```bash
-npm --prefix frontend run dev
+cd frontend
+npm install
+npm run dev
 ```
 
-La app queda en `http://localhost:5173`.
+La app queda en http://localhost:5173. Para apuntar a otra API, definí `VITE_API_URL` en `frontend/.env`.
 
-### Login simulado
+## Despliegue
 
-- Contraseña fija: `123456`
-- Se valida el `nickName` contra `GET /users` y la contraseña en el cliente.
-- La sesión se guarda en `localStorage` y en un contexto global.
+| Servicio              | Configuración                                                                                                                                                                   |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Render** (backend)  | Root Directory `backend`, build `npm install`, start `npm start`. Variables: `DATABASE_URL`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CLOUDINARY_*`, `CORS_ORIGINS` (URL del frontend). |
+| **Vercel** (frontend) | Root Directory `frontend`, framework Vite. Variable: `VITE_API_URL` (URL del backend). `vercel.json` redirige todas las rutas a `index.html`.                                   |
+| **MongoDB Atlas**     | Base de producción separada de la de desarrollo, con un usuario propio que solo accede a ella.                                                                                  |
 
-## Sincronizar con GitHub
+El backend expone `GET /health` para chequeos de estado.
 
-El repositorio Git se administra desde esta carpeta principal (`frontend/` y `backend/` juntos).
+## Autor
 
-```bash
-git pull --ff-only
-git add .
-git commit -m "Describir los cambios"
-git push
-```
-
-Las dependencias, variables de entorno privadas y la base SQLite local quedan fuera del repo.
+**Marcelo Perez Groh** · [GitHub](https://github.com/MarceloPerezGroh) · [Portfolio](https://marceloperezgroh.vercel.app)
