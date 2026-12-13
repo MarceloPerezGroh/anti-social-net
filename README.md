@@ -9,9 +9,9 @@ Red social full stack con registro e inicio de sesión reales, publicaciones con
 
 ## Capturas
 
-| Inicio                               | Detalle de una publicación                      |
-| ------------------------------------ | ----------------------------------------------- |
-| ![Inicio](docs/screenshots/home.png) | ![Publicación](docs/screenshots/postimagen.png) |
+| Inicio                               | Detalle de una publicación                |
+| ------------------------------------ | ----------------------------------------- |
+| ![Inicio](docs/screenshots/home.png) | ![Publicación](docs/screenshots/post.png) |
 
 | Crear publicación                                     | Inicio de sesión                     |
 | ----------------------------------------------------- | ------------------------------------ |
