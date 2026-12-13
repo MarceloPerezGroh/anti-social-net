@@ -22,12 +22,14 @@ import { formatDate } from "@/lib/utils";
 import type { PostWithDetails } from "@/hooks/usePost";
 import { useAuth } from "@/context/AuthContext";
 import { useDeletePost } from "@/hooks/useDeletePost";
+import { useLike } from "@/hooks/useLike";
 import { Link } from "react-router-dom";
 import { AuthorLink } from "./author-link";
 
 function PostCard({ post }: { post: PostWithDetails }) {
   const { user } = useAuth();
   const { deletePost, isDeleting } = useDeletePost();
+  const { liked, likesCount, toggleLike } = useLike(post.id, post.likes);
   const isOwner = Boolean(user) && post.userId === user?.id;
 
   const displayName = post.User?.nickName || post.author || "Usuario";
@@ -143,10 +145,19 @@ function PostCard({ post }: { post: PostWithDetails }) {
       <CardFooter className="justify-between border-t-0 bg-transparent gap-1 px-1 pt-1.5 pb-0.5">
         <div className="flex gap-1">
           <Button
+            type="button"
             variant="ghost"
-            className="gap-2 text-muted-foreground hover:text-foreground"
+            aria-label={liked ? "Quitar me gusta" : "Dar me gusta"}
+            aria-pressed={liked}
+            className={
+              liked
+                ? "gap-2 text-red-500 hover:text-red-500"
+                : "gap-2 text-muted-foreground hover:text-foreground"
+            }
+            onClick={() => void toggleLike()}
           >
-            <Heart className="size-4" />
+            <Heart className="size-4" fill={liked ? "currentColor" : "none"} />
+            <span>{likesCount}</span>
           </Button>
           <Button
             variant="ghost"

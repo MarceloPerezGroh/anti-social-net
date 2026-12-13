@@ -19,4 +19,5 @@ export interface Post {
   User?: User;
   Tags?: Tag[];
   PostImages?: PostImage[];
+  likes?: string[];
 }

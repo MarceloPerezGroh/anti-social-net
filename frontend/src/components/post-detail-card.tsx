@@ -6,6 +6,7 @@ import { Heart, MessageCircle, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { useDeletePost } from "@/hooks/useDeletePost";
+import { useLike } from "@/hooks/useLike";
 import {
   CardAction,
   CardContent,
@@ -38,6 +39,7 @@ export default function PostDetailCard({
   const { user } = useAuth();
   const navigate = useNavigate();
   const { deletePost, isDeleting } = useDeletePost();
+  const { liked, likesCount, toggleLike } = useLike(post.id, post.likes);
   const isOwner = Boolean(user) && post.userId === user?.id;
 
   const handleDelete = async () => {
@@ -150,10 +152,19 @@ export default function PostDetailCard({
 
       <CardFooter className="justify-start border-t-0 bg-transparent gap-1 px-2 pt-2 pb-1">
         <Button
+          type="button"
           variant="ghost"
-          className="gap-2 text-muted-foreground hover:text-foreground"
+          aria-label={liked ? "Quitar me gusta" : "Dar me gusta"}
+          aria-pressed={liked}
+          className={
+            liked
+              ? "gap-2 text-red-500 hover:text-red-500"
+              : "gap-2 text-muted-foreground hover:text-foreground"
+          }
+          onClick={() => void toggleLike()}
         >
-          <Heart className="size-4" />
+          <Heart className="size-4" fill={liked ? "currentColor" : "none"} />
+          <span>{likesCount}</span>
         </Button>
         <Button
           variant="ghost"

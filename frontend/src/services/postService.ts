@@ -11,6 +11,7 @@ interface ApiPost {
   category?: string | Tag | null; // ID en GET /posts, objeto en GET /posts/:id
   images?: PostImage[];
   tags?: (string | Tag)[]; // IDs en GET /posts, objetos en GET /posts/:id
+  likes?: string[]; // ids de los usuarios que dieron me gusta
   createdAt: string;
   updatedAt?: string;
 }
@@ -41,6 +42,7 @@ const toPost = (raw: ApiPost, user: User | undefined, allTags: Tag[]): Post => {
     category,
     Tags: category ? [category, ...customTags] : customTags,
     PostImages: raw.images ?? [],
+    likes: (raw.likes ?? []).map(String),
   };
 };
 
@@ -118,6 +120,17 @@ export const postService = {
       { headers: { "Content-Type": "multipart/form-data" } }
     );
     return response.data;
+  },
+
+  // Da o saca el me gusta del usuario con sesión (el usuario sale del token)
+  toggleLike: async (
+    postId: string
+  ): Promise<{ liked: boolean; likesCount: number }> => {
+    const { data } = await apiClient.post<{
+      liked: boolean;
+      likesCount: number;
+    }>(`/posts/${postId}/like`);
+    return data;
   },
 
   // Una sola llamada: el backend borra imágenes, comentarios y el post

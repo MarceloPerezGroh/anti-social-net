@@ -25,6 +25,14 @@ router.post(
   validateSchema(createPostBody),
   controller.createPost
 );
+// Cualquier usuario con sesión puede dar o sacar su me gusta (no hace falta ser el dueño)
+router.post(
+  "/:id/like",
+  requireAuth,
+  validateSchema(idParams, "params"),
+  loadByParam(Post, "id", "id"),
+  controller.toggleLike
+);
 router.put(
   "/:id",
   requireAuth,

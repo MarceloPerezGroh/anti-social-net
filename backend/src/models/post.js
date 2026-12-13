@@ -31,6 +31,8 @@ const postSchema = new mongoose.Schema(
     category: { type: mongoose.Schema.Types.ObjectId, ref: 'Tag', default: null },
     images: { type: [postImageSchema], default: [] },
     tags: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Tag' }],
+    // Usuarios que dieron me gusta. Los posts viejos, sin este campo, se leen como lista vacía.
+    likes: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
   },
   { timestamps: true, toJSON: jsonOptions }
 );

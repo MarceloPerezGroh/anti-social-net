@@ -1,16 +1,15 @@
 // Controladores de publicaciones. Manejan la lógica de negocio para las rutas relacionadas con las publicaciones.
 
-const Post = require('../models/post');
-const Comment = require('../models/comment');
-const Tag = require('../models/tag');
-const { removeImageFile } = require('../services/imageStorage.service');
+const Post = require("../models/post");
+const Comment = require("../models/comment");
+const Tag = require("../models/tag");
+const { removeImageFile } = require("../services/imageStorage.service");
 
 // GET /posts
 const getPosts = async (req, res, next) => {
   try {
     const posts = await Post.find();
     return res.status(200).json(posts);
-
   } catch (error) {
     next(error);
   }
@@ -19,8 +18,8 @@ const getPosts = async (req, res, next) => {
 // GET /posts/:id
 // Devuelve el post con su categoría, sus tags y solo los comentarios visibles (creados después de la fecha límite).
 const getPostById = async (req, res, next) => {
-  try  {
-    await req.post.populate(['tags', 'category']);
+  try {
+    await req.post.populate(["tags", "category"]);
     const comments = await Comment.find({
       postId: req.post._id,
       createdAt: { $gte: Comment.visibleSince() },
@@ -30,7 +29,6 @@ const getPostById = async (req, res, next) => {
       ...req.post.toJSON(),
       comments,
     });
-
   } catch (error) {
     next(error);
   }
@@ -42,9 +40,11 @@ const createPost = async (req, res, next) => {
   try {
     const { description, category } = req.body;
 
-    const categoryTag = await Tag.findOne({ _id: category, type: 'category' });
+    const categoryTag = await Tag.findOne({ _id: category, type: "category" });
     if (!categoryTag) {
-      return res.status(400).json({ message: 'La categoría indicada no existe.' });
+      return res
+        .status(400)
+        .json({ message: "La categoría indicada no existe." });
     }
 
     const post = await Post.create({
@@ -70,6 +70,31 @@ const updatePost = async (req, res, next) => {
   }
 };
 
+// POST /posts/:id/like
+// Funciona como interruptor: si el usuario del token ya dio me gusta lo saca, y si no, lo agrega.
+// $addToSet y $pull son atómicos: dos pedidos a la vez nunca dejan un like duplicado.
+const toggleLike = async (req, res, next) => {
+  try {
+    const userId = req.auth.userId;
+    const alreadyLiked = req.post.likes.some((id) => id.equals(userId));
+
+    const update = alreadyLiked
+      ? { $pull: { likes: userId } }
+      : { $addToSet: { likes: userId } };
+
+    const post = await Post.findByIdAndUpdate(req.post._id, update, {
+      new: true,
+    });
+
+    return res.status(200).json({
+      liked: !alreadyLiked,
+      likesCount: post.likes.length,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 // DELETE /posts/:id
 // Borrado en cascada, en este orden:
 // 1) comentarios del post, 2) el post (con sus imágenes embebidas), 3) los archivos de las imágenes.
@@ -89,8 +114,8 @@ const deletePost = async (req, res, next) => {
       images.map((image) => removeImageFile(image))
     );
     results.forEach((result) => {
-      if (result.status === 'rejected') {
-        console.error('No se pudo borrar un archivo de imagen:', result.reason);
+      if (result.status === "rejected") {
+        console.error("No se pudo borrar un archivo de imagen:", result.reason);
       }
     });
 
@@ -100,4 +125,11 @@ const deletePost = async (req, res, next) => {
   }
 };
 
-module.exports = { getPosts, getPostById, createPost, updatePost, deletePost };
+module.exports = {
+  getPosts,
+  getPostById,
+  createPost,
+  updatePost,
+  toggleLike,
+  deletePost,
+};
