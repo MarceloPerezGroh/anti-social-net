@@ -1,4 +1,6 @@
-// Rutas para manejar los tags. Se definen las rutas para obtener, crear, actualizar y eliminar tags.
+// Rutas para manejar los tags. Se pueden listar, ver y crear.
+// No hay PUT ni DELETE: las etiquetas propias son compartidas (no tienen dueño),
+// así que nadie debería poder renombrarlas o borrarlas.
 
 const { Router } = require("express");
 const router = Router();
@@ -31,20 +33,5 @@ router.get(
   controller.getTagById
 );
 router.post("/", requireAuth, validateSchema(tagBody), controller.createTag);
-router.put(
-  "/:id",
-  requireAuth,
-  validateSchema(idParams, "params"),
-  validateSchema(tagBody),
-  loadByParam(Tag, "id", "id"),
-  controller.updateTag
-);
-router.delete(
-  "/:id",
-  requireAuth,
-  validateSchema(idParams, "params"),
-  loadByParam(Tag, "id", "id"),
-  controller.deleteTag
-);
 
 module.exports = router;
