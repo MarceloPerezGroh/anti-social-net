@@ -73,18 +73,19 @@ function Post() {
         <div className="flex flex-col gap-4">
           {user ? (
             <CommentForm
-              placeholder="Escribe un comentario..."
+              placeholder="Escribí un comentario..."
+              authorName={user.nickName}
               onSubmit={(comment) => submitComment(comment, user.id)}
             />
           ) : (
-            <p className="text-sm text-muted-foreground">
-              <Link
-                className="text-sm underline-offset-4 underline"
-                to="/login"
-              >
-                Iniciá sesión para comentar este post
-              </Link>
-            </p>
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-input px-4 py-3">
+              <p className="text-sm text-muted-foreground">
+                Iniciá sesión para comentar esta publicación.
+              </p>
+              <Button render={<Link to="/login">Iniciar sesión</Link>}>
+                Iniciar sesión
+              </Button>
+            </div>
           )}
 
           <CommentList
