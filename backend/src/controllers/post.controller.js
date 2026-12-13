@@ -1,15 +1,16 @@
 // Controladores de publicaciones. Manejan la lógica de negocio para las rutas relacionadas con las publicaciones.
 
-const Post = require("../models/post");
-const Comment = require("../models/comment");
-const Tag = require("../models/tag");
-const { removeImageFile } = require("../services/imageStorage.service");
+const Post = require('../models/post');
+const Comment = require('../models/comment');
+const Tag = require('../models/tag');
+const { removeImageFile } = require('../services/imageStorage.service');
 
 // GET /posts
 const getPosts = async (req, res, next) => {
   try {
     const posts = await Post.find();
     return res.status(200).json(posts);
+
   } catch (error) {
     next(error);
   }
@@ -18,8 +19,8 @@ const getPosts = async (req, res, next) => {
 // GET /posts/:id
 // Devuelve el post con su categoría, sus tags y solo los comentarios visibles (creados después de la fecha límite).
 const getPostById = async (req, res, next) => {
-  try {
-    await req.post.populate(["tags", "category"]);
+  try  {
+    await req.post.populate(['tags', 'category']);
     const comments = await Comment.find({
       postId: req.post._id,
       createdAt: { $gte: Comment.visibleSince() },
@@ -29,6 +30,7 @@ const getPostById = async (req, res, next) => {
       ...req.post.toJSON(),
       comments,
     });
+
   } catch (error) {
     next(error);
   }
@@ -40,11 +42,9 @@ const createPost = async (req, res, next) => {
   try {
     const { description, category } = req.body;
 
-    const categoryTag = await Tag.findOne({ _id: category, type: "category" });
+    const categoryTag = await Tag.findOne({ _id: category, type: 'category' });
     if (!categoryTag) {
-      return res
-        .status(400)
-        .json({ message: "La categoría indicada no existe." });
+      return res.status(400).json({ message: 'La categoría indicada no existe.' });
     }
 
     const post = await Post.create({
@@ -77,17 +77,20 @@ const updatePost = async (req, res, next) => {
 // y nunca un post apuntando a imágenes que ya no existen.
 const deletePost = async (req, res, next) => {
   try {
-    const imageUrls = req.post.images.map((image) => image.url);
+    const images = req.post.images.map((image) => ({
+      url: image.url,
+      publicId: image.publicId,
+    }));
 
     await Comment.deleteMany({ postId: req.post._id });
     await req.post.deleteOne();
 
     const results = await Promise.allSettled(
-      imageUrls.map((url) => removeImageFile(url))
+      images.map((image) => removeImageFile(image))
     );
     results.forEach((result) => {
-      if (result.status === "rejected") {
-        console.error("No se pudo borrar un archivo de imagen:", result.reason);
+      if (result.status === 'rejected') {
+        console.error('No se pudo borrar un archivo de imagen:', result.reason);
       }
     });
 

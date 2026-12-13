@@ -1,21 +1,14 @@
 // Middleware para manejar la subida de archivos con multer.
+// El archivo se guarda en memoria (req.file.buffer) y el controlador lo sube a Cloudinary.
 
 const multer = require('multer')
-const { uploadsDir } = require('../config/uploads');
-const path = require('path')
 
-const storage = multer.diskStorage({  //crea la instancia y configura almacenamiento
-    destination : (_req, _file, cb) =>{
-        cb(null, uploadsDir)
-    },
-    filename : (_req, file, cb) =>{
-        cb(null, Date.now() + path.extname(file.originalname))
-    }
-})
+const MAX_FILE_SIZE = 5 * 1024 * 1024 // 5 MB, igual que el límite del formulario
 
-const upload = multer({ // se fuja que el archivo sea imagen
-  storage: storage,
-  fileFilter: (_req, file, cb) => {
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_FILE_SIZE, files: 1 },
+  fileFilter: (_req, file, cb) => { // se fija que el archivo sea imagen
     if (file.mimetype.startsWith('image/')) {
       cb(null, true);
     } else {
