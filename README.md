@@ -9,13 +9,13 @@ Red social full stack con registro e inicio de sesión reales, publicaciones con
 
 ## Capturas
 
-| Inicio                               | Detalle de una publicación                |
-| ------------------------------------ | ----------------------------------------- |
-| ![Inicio](docs/screenshots/home.png) | ![Publicación](docs/screenshots/post.png) |
+| Inicio                               | Detalle de una publicación                      |
+| ------------------------------------ | ----------------------------------------------- |
+| ![Inicio](docs/screenshots/home.png) | ![Publicación](docs/screenshots/postimagen.png) |
 
-| Crear publicación                                      | Inicio de sesión                     |
-| ------------------------------------------------------ | ------------------------------------ |
-| ![Crear publicación](docs/screenshots/create-post.png) | ![Login](docs/screenshots/login.png) |
+| Crear publicación                                     | Inicio de sesión                     |
+| ----------------------------------------------------- | ------------------------------------ |
+| ![Crear publicación](docs/screenshots/createpost.png) | ![Login](docs/screenshots/login.png) |
 
 ## Cómo nació el proyecto
 
@@ -23,8 +23,8 @@ Este proyecto integra dos trabajos académicos de la Tecnicatura en Programació
 
 | Trabajo      | Materia                               | Equipo                                        | Qué aportó                                                                                                                  |
 | ------------ | ------------------------------------- | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| **Backend**  | Estrategias de Persistencia           | 5 personas (yo y 4 compañeros)                | API REST en capas con Express, MongoDB y Mongoose, validación con Joi, caché opcional con Redis y documentación con Swagger |
-| **Frontend** | Construcción de Interfaces de Usuario | Otro equipo de 5 personas (yo y 4 compañeros) | Interfaz en React y TypeScript: pantallas, componentes y diseño                                                             |
+| **Backend**  | Estrategias de Persistencia           | Equipo de 5 personas (4 compañeros y yo)      | API REST en capas con Express, MongoDB y Mongoose, validación con Joi, caché opcional con Redis y documentación con Swagger |
+| **Frontend** | Construcción de Interfaces de Usuario | Otro equipo de 5 personas (4 compañeros y yo) | Interfaz en React y TypeScript: pantallas, componentes y diseño                                                             |
 
 El trabajo de Interfaces de Usuario traía su propio backend, pero era más simple y menos estructurado: ids numéricos, contraseñas sin hash e imágenes guardadas en disco. En lugar de dejar los dos proyectos separados, decidí **combinar lo mejor de cada uno**: el frontend y el diseño del segundo, sobre la arquitectura más sólida del primero.
 
@@ -63,6 +63,9 @@ Unirlos no fue solo conectarlos. Implicó adaptar toda la capa de datos del fron
 
 ```
 anti-social-net/
+├── docs/
+│   ├── diseno-backend.md
+│   └── screenshots/
 ├── backend/
 │   ├── docs/swagger.yaml
 │   └── src/
@@ -138,6 +141,10 @@ La app queda en http://localhost:5173. Para apuntar a otra API, definí `VITE_AP
 | **MongoDB Atlas**     | Base de producción separada de la de desarrollo, con un usuario propio que solo accede a ella.                                                                                  |
 
 El backend expone `GET /health` para chequeos de estado.
+
+## Documentación técnica
+
+El diseño de la base de datos (qué se embebe y qué se referencia, integridad referencial, borrados en cascada), la autenticación y la seguridad están explicados en [docs/diseno-backend.md](docs/diseno-backend.md).
 
 ## Autor
 
