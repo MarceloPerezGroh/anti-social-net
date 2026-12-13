@@ -38,15 +38,28 @@ const { uploadsDir } = require("./config/uploads");
 // Crear una instancia de la aplicación Express
 const app = express();
 
+// Detrás del proxy de Render: así Express ve la IP y el protocolo reales del cliente
+app.set("trust proxy", 1);
+
 // Middleware para parsear el cuerpo de las solicitudes
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.use(
-  cors({
-    origin: ["http://localhost:5173", "http://127.0.0.1:5173"],
-  })
-);
+// Orígenes permitidos por CORS. En producción se define CORS_ORIGINS con la URL
+// del frontend (varias separadas por coma). Sin variable, solo se permite el entorno local.
+const allowedOrigins = (
+  process.env.CORS_ORIGINS || "http://localhost:5173,http://127.0.0.1:5173"
+)
+  .split(",")
+  .map((origin) => origin.trim().replace(/\/$/, ""))
+  .filter(Boolean);
+
+app.use(cors({ origin: allowedOrigins }));
+
+// Chequeo de salud (para Render o para un servicio que lo mantenga despierto)
+app.get("/health", (_req, res) => {
+  res.status(200).json({ status: "ok" });
+});
 
 // Configuración de Swagger UI
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerDocument));
@@ -63,7 +76,7 @@ app.use("/tags", tagRoutes);
 app.use("/posts", postImagenRoutes);
 app.use("/posts", postTagRoutes);
 
-// Configuración de la carpeta de uploads
+// Carpeta de uploads: solo sirve las imágenes viejas, de antes de Cloudinary
 fs.mkdirSync(uploadsDir, { recursive: true });
 app.use("/uploads", express.static(uploadsDir));
 

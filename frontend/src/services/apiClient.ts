@@ -2,7 +2,8 @@ import axios from "axios";
 
 export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://localhost:3000",
-  timeout: 10000,
+  // Render gratis duerme el servidor tras un rato sin uso: el primer pedido puede tardar casi un minuto
+  timeout: 60000,
   headers: {
     "Content-Type": "application/json",
   },
