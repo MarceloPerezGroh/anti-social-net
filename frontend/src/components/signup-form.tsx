@@ -74,7 +74,7 @@ export function SignupForm({
           <CardHeader>
             <CardTitle>Crear cuenta</CardTitle>
             <CardDescription>
-              Ingresa tu información a continuación para crear tu cuenta
+              Ingresá tu información a continuación para crear tu cuenta
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -131,6 +131,10 @@ export function SignupForm({
                     <FieldDescription className="px-2 text-center sm:px-6">
                       ¿Ya tenés una cuenta?{" "}
                       <Link to="/login">Iniciar sesión</Link>
+                    </FieldDescription>
+
+                    <FieldDescription className="px-2 text-center text-xs sm:px-6">
+                      Proyecto de demostración: no uses datos personales reales.
                     </FieldDescription>
                   </Field>
                 </FieldGroup>
