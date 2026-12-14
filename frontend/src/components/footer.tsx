@@ -1,45 +1,86 @@
 import { Link } from "react-router-dom";
+import { Users } from "lucide-react";
+
+type FooterLink = {
+  label: string;
+  to?: string; // ruta interna
+  href?: string; // enlace externo
+};
+
+// Los enlaces sin "to" ni "href" se muestran como texto hasta que exista su página.
+const FOOTER_LINKS: FooterLink[] = [
+  { label: "Acerca de" },
+  { label: "Privacidad" },
+  { label: "Términos" },
+  { label: "Contacto", href: "https://marceloperezgroh.vercel.app" },
+];
+
+const linkClass =
+  "rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
+
+function FooterItem({ item }: { item: FooterLink }) {
+  if (item.to) {
+    return (
+      <Link to={item.to} className={linkClass}>
+        {item.label}
+      </Link>
+    );
+  }
+
+  if (item.href) {
+    return (
+      <a
+        href={item.href}
+        target="_blank"
+        rel="noreferrer"
+        className={linkClass}
+      >
+        {item.label}
+      </a>
+    );
+  }
+
+  return <span className="cursor-default">{item.label}</span>;
+}
 
 export default function Footer() {
-  const linkClass = "underline-offset-4 hover:text-foreground hover:underline";
-
   return (
-    <footer className="mt-12 border-t border-border px-4 py-8 text-center text-muted-foreground">
-      <p className="text-sm font-semibold text-foreground">Anti-Social Net</p>
-      <p className="mt-1 text-xs">
-        Conectá, compartí e interactuá con la comunidad.
-      </p>
+    <footer className="mt-16 border-t border-border">
+      <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
+        <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
+          <div className="max-w-xs">
+            <div className="flex items-center gap-2 text-foreground">
+              <Users className="size-5" aria-hidden="true" />
+              <span className="text-base font-semibold">Anti-Social Net</span>
+            </div>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              Conectá, compartí e interactuá con la comunidad.
+            </p>
+          </div>
 
-      <nav
-        aria-label="Información"
-        className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs"
-      >
-        <Link to="/acerca" className={linkClass}>
-          Acerca de
-        </Link>
-        <Link to="/acerca#privacidad" className={linkClass}>
-          Privacidad
-        </Link>
-        <Link to="/acerca#terminos" className={linkClass}>
-          Términos
-        </Link>
-        <a
-          href="https://marceloperezgroh.vercel.app"
-          target="_blank"
-          rel="noreferrer"
-          className={linkClass}
-        >
-          Contacto
-        </a>
-      </nav>
+          <nav aria-label="Información del sitio">
+            <ul className="flex flex-wrap gap-x-8 gap-y-3 text-sm text-muted-foreground">
+              {FOOTER_LINKS.map((item) => (
+                <li key={item.label}>
+                  <FooterItem item={item} />
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
 
-      <p className="mt-4 text-xs">
-        © {new Date().getFullYear()} Anti-Social Net · Desarrollado por Marcelo
-        Perez Groh
-      </p>
-      <p className="mt-1 text-[11px] opacity-70">
-        Proyecto académico basado en trabajos realizados en UNAHUR.
-      </p>
+        <hr className="my-8 border-border" />
+
+        <div className="flex flex-col gap-2 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            © {new Date().getFullYear()} Anti-Social Net. Desarrollado por
+            Marcelo Perez Groh.
+          </p>
+          <p className="text-muted-foreground/70">
+            Proyecto académico basado en trabajos realizados en UNAHUR.
+          </p>
+        </div>
+      </div>
     </footer>
   );
 }
