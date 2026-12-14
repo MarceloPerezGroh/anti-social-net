@@ -7,13 +7,14 @@ type FooterLink = {
   href?: string; // enlace externo
 };
 
-// Los enlaces sin "to" ni "href" se muestran como texto hasta que exista su página.
 const FOOTER_LINKS: FooterLink[] = [
-  { label: "Acerca de" },
-  { label: "Privacidad" },
-  { label: "Términos" },
+  { label: "Acerca de", to: "/acerca" },
+  { label: "Privacidad", to: "/privacidad" },
+  { label: "Términos", to: "/terminos" },
   { label: "Contacto", href: "https://marceloperezgroh.vercel.app" },
 ];
+
+const AUTHOR_URL = "https://github.com/MarceloPerezGroh";
 
 const linkClass =
   "rounded-sm transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50";
@@ -73,8 +74,16 @@ export default function Footer() {
 
         <div className="flex flex-col gap-2 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} Anti-Social Net. Desarrollado por
-            Marcelo Perez Groh.
+            © {new Date().getFullYear()} Anti-Social Net. Desarrollado por{" "}
+            <a
+              href={AUTHOR_URL}
+              target="_blank"
+              rel="noreferrer"
+              className={`${linkClass} underline underline-offset-4`}
+            >
+              Marcelo Perez Groh
+            </a>
+            .
           </p>
           <p className="text-muted-foreground/70">
             Proyecto académico basado en trabajos realizados en UNAHUR.

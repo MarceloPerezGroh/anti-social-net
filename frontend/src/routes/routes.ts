@@ -5,6 +5,7 @@ import RegisterPage from "@/pages/register/RegisterPage";
 import Profile from "@/pages/profile/Profile";
 import CreatePost from "@/pages/create-post/CreatePost";
 import UserProfile from "@/pages/user/UserProfile";
+import { AboutPage, PrivacyPage, TermsPage } from "@/pages/info/InfoPage";
 import Post from "@/components/post";
 import App from "@/App";
 import ProtectedRoute from "@/components/protected-route";
@@ -37,6 +38,18 @@ const routes = [
       {
         path: "/user/:id",
         Component: UserProfile,
+      },
+      {
+        path: "/acerca",
+        Component: AboutPage,
+      },
+      {
+        path: "/privacidad",
+        Component: PrivacyPage,
+      },
+      {
+        path: "/terminos",
+        Component: TermsPage,
       },
       {
         Component: ProtectedRoute,
